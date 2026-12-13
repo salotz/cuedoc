@@ -1,0 +1,175 @@
+:root {
+	color-scheme: var(--cuedoc-color-scheme);
+	--cuedoc-color-scheme: light;
+	--cuedoc-bg: #f6f4ef;
+	--cuedoc-fg: #1c1916;
+	--cuedoc-muted: #5c564e;
+	--cuedoc-card: #fffcf7;
+	--cuedoc-line: #d9d2c5;
+	--cuedoc-accent: #8b3d2f;
+	--cuedoc-code-bg: #efe8dc;
+	--cuedoc-side: #efeae1;
+	--cuedoc-font-sans: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+	--cuedoc-font-mono: "IBM Plex Mono", "Source Code Pro", ui-monospace, monospace;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	background: var(--cuedoc-bg);
+	color: var(--cuedoc-fg);
+	font-family: var(--cuedoc-font-sans);
+	line-height: 1.5;
+}
+
+a {
+	color: var(--cuedoc-accent);
+}
+
+code,
+pre {
+	font-family: var(--cuedoc-font-mono);
+	font-size: 0.9em;
+}
+
+pre {
+	background: var(--cuedoc-code-bg);
+	padding: 0.9rem 1rem;
+	overflow: auto;
+	border-radius: 4px;
+}
+
+.shell {
+	display: grid;
+	grid-template-columns: minmax(14rem, 18rem) 1fr;
+	min-height: 100vh;
+}
+
+.side {
+	border-right: 1px solid var(--cuedoc-line);
+	padding: 1.5rem 1.25rem 3rem;
+	background: var(--cuedoc-side);
+}
+
+.side h1 {
+	font-size: 1.15rem;
+	margin: 0 0 0.25rem;
+}
+
+.side .tagline {
+	color: var(--cuedoc-muted);
+	margin: 0 0 1.5rem;
+	font-size: 0.95rem;
+}
+
+.main {
+	padding: 2rem 2.5rem 4rem;
+	max-width: 56rem;
+}
+
+.pkg-list {
+	font-size: 0.95rem;
+}
+
+.pkg-list__module {
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--cuedoc-muted);
+	margin: 1rem 0 0.4rem;
+}
+
+.pkg-list ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pkg-list li {
+	margin: 0.2rem 0;
+}
+
+.pkg-list a[aria-current='page'] {
+	font-weight: 700;
+}
+
+.lede {
+	color: var(--cuedoc-muted);
+	max-width: 40rem;
+}
+
+.def-card,
+.example,
+.imports {
+	background: var(--cuedoc-card);
+	border: 1px solid var(--cuedoc-line);
+	border-radius: 6px;
+	padding: 1rem 1.15rem;
+	margin: 1.25rem 0;
+}
+
+.def-card header {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+}
+
+.def-card h2,
+.example figcaption,
+.imports h2 {
+	margin: 0 0 0.5rem;
+	font-size: 1.15rem;
+}
+
+.kind,
+.pill {
+	font-family: var(--cuedoc-font-mono);
+	font-size: 0.75rem;
+	color: var(--cuedoc-muted);
+	border: 1px solid var(--cuedoc-line);
+	padding: 0.05rem 0.4rem;
+	border-radius: 999px;
+}
+
+.doc {
+	white-space: pre-wrap;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.95rem;
+}
+
+th,
+td {
+	text-align: left;
+	border-bottom: 1px solid var(--cuedoc-line);
+	padding: 0.35rem 0.5rem;
+	vertical-align: top;
+}
+
+.toc {
+	list-style: none;
+	padding: 0;
+}
+
+.toc li {
+	margin: 0.2rem 0;
+}
+
+@media (max-width: 800px) {
+	.shell {
+		grid-template-columns: 1fr;
+	}
+
+	.side {
+		border-right: 0;
+		border-bottom: 1px solid var(--cuedoc-line);
+	}
+}

@@ -1,0 +1,37 @@
+# Example site tools. Usage: contributing/development.md
+
+[tools]
+node = "24.20.0"
+pitchfork = "2.36.0"
+
+[env]
+NPM_CONFIG_CACHE = "{{config_root}}/.local/npm-cache"
+ASTRO_TELEMETRY_DISABLED = "1"
+
+[tasks.host-tool-check]
+description = "Check host tools from .bootstrap/host-tools.conf (no installs)"
+run = "sh .bootstrap/host-tool-check"
+
+[tasks.preload]
+description = "Install npm dependencies"
+run = "npm install"
+
+[tasks.build]
+description = "Build the example site"
+run = "npm run build"
+
+[tasks.dev]
+description = "Foreground example site (expect 61030)"
+run = "npm run dev -- --host 127.0.0.1 --port 61030"
+
+[tasks.up]
+description = "Start the example site daemon (pitchfork)"
+run = "pitchfork start -l"
+
+[tasks.down]
+description = "Stop the example site daemon"
+run = "pitchfork stop -l"
+
+[tasks.status]
+description = "Show Pitchfork daemon status"
+run = "pitchfork list"

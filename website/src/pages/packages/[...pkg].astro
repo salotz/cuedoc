@@ -1,0 +1,34 @@
+---
+import { packageByImportPath } from 'cuedoc'
+import Layout from 'cuedoc-astro/layouts/Layout.astro'
+import PackagePage from 'cuedoc-astro/views/PackagePage.astro'
+import '../../theme.css'
+import { loadSiteCatalog } from '../../catalog.ts'
+
+export function getStaticPaths() {
+	const catalog = loadSiteCatalog()
+	return catalog.packages.map((pkg) => ({
+		params: { pkg: pkg.importPath },
+	}))
+}
+
+const catalog = loadSiteCatalog()
+const importPath = Astro.params.pkg
+if (!importPath) {
+	throw new Error('missing package param')
+}
+const pkg = packageByImportPath(catalog, importPath)
+if (!pkg) {
+	throw new Error(`unknown package ${importPath}`)
+}
+---
+
+<Layout
+	title={`${pkg.importPath} · cuedoc`}
+	packages={catalog.packages}
+	current={pkg.importPath}
+	heading="Example schemas"
+	tagline="CUE packages extracted to a JSON catalog."
+>
+	<PackagePage catalog={catalog} pkg={pkg} />
+</Layout>

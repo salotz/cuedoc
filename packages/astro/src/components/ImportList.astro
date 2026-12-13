@@ -1,0 +1,38 @@
+---
+import { packageHref, type Catalog, type Import } from 'cuedoc'
+
+interface Props {
+	imports: Import[]
+	catalog: Catalog
+}
+
+const { imports, catalog } = Astro.props
+const known = new Set(catalog.packages.map((pkg) => pkg.importPath))
+---
+
+{
+	imports.length > 0 && (
+		<section class="imports">
+			<h2>Imports</h2>
+			<ul>
+				{imports.map((imp) => (
+					<li>
+						{known.has(imp.path) ? (
+							<a href={packageHref(imp.path)}>
+								<code>{imp.path}</code>
+							</a>
+						) : (
+							<code>{imp.path}</code>
+						)}
+						{imp.alias && (
+							<>
+								{' '}
+								as <code>{imp.alias}</code>
+							</>
+						)}
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}

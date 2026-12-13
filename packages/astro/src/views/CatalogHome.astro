@@ -1,0 +1,26 @@
+---
+import { packageHref, type Catalog } from 'cuedoc'
+
+interface Props {
+	catalog: Catalog
+}
+
+const { catalog } = Astro.props
+---
+
+<h1>Schema catalog</h1>
+<p class="lede">
+	<slot />
+</p>
+<ul>
+	{
+		catalog.packages.map((pkg) => (
+			<li>
+				<a href={packageHref(pkg.importPath)}>
+					<code>{pkg.importPath}</code>
+				</a>
+				{pkg.doc && <div class="doc">{pkg.doc.split('\n')[0]}</div>}
+			</li>
+		))
+	}
+</ul>

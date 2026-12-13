@@ -1,0 +1,19 @@
+/*
+  Override cuedoc-astro tokens. Defaults live in
+  packages/astro/src/styles/theme.css.
+
+  --cuedoc-bg
+  --cuedoc-fg
+  --cuedoc-muted
+  --cuedoc-card
+  --cuedoc-line
+  --cuedoc-accent
+  --cuedoc-code-bg
+  --cuedoc-side
+  --cuedoc-font-sans
+  --cuedoc-font-mono
+*/
+
+:root {
+	/* --cuedoc-accent: #1b4d6e; */
+}

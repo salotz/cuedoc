@@ -1,0 +1,38 @@
+---
+import { packageHref, type Package } from 'cuedoc'
+
+interface Props {
+	packages: Package[]
+	current?: string
+}
+
+const { packages, current } = Astro.props
+const byModule = new Map<string, Package[]>()
+for (const pkg of packages) {
+	const list = byModule.get(pkg.module) ?? []
+	list.push(pkg)
+	byModule.set(pkg.module, list)
+}
+---
+
+<nav class="pkg-list" aria-label="Packages">
+	{
+		[...byModule.entries()].map(([module, pkgs]) => (
+			<section>
+				<h2 class="pkg-list__module">{module}</h2>
+				<ul>
+					{pkgs.map((pkg) => (
+						<li>
+							<a
+								href={packageHref(pkg.importPath)}
+								aria-current={pkg.importPath === current ? 'page' : undefined}
+							>
+								<code>{pkg.importPath}</code>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+</nav>

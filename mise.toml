@@ -1,0 +1,32 @@
+# Project tools and thin tasks. Usage: contributing/development.md
+
+[tools]
+go = "1.25.5"
+node = "24.20.0"
+
+[env]
+GOPATH = "{{config_root}}/.local/go"
+GOMODCACHE = "{{config_root}}/.local/go/pkg/mod"
+GOCACHE = "{{config_root}}/.local/go-cache"
+NPM_CONFIG_CACHE = "{{config_root}}/.local/npm-cache"
+_.path = ["{{config_root}}/.local/bin"]
+
+[tasks.host-tool-check]
+description = "Check host tools from .bootstrap/host-tools.conf (no installs)"
+run = "sh .bootstrap/host-tool-check"
+
+[tasks.preload]
+description = "Download Go module deps"
+run = "go mod download"
+
+[tasks.test]
+description = "Run Go tests"
+run = "go test ./..."
+
+[tasks.build]
+description = "Build cuedoc into .local/bin/cuedoc"
+run = "mkdir -p .local/bin && go build -o .local/bin/cuedoc ./cmd/cuedoc"
+
+[tasks.extract]
+description = "Write example catalog JSON for the website"
+run = "sh website/scripts/extract-catalog"

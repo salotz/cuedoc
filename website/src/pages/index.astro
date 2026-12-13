@@ -1,0 +1,20 @@
+---
+import Layout from 'cuedoc-astro/layouts/Layout.astro'
+import CatalogHome from 'cuedoc-astro/views/CatalogHome.astro'
+import '../theme.css'
+import { loadSiteCatalog } from '../catalog.ts'
+
+const catalog = loadSiteCatalog()
+---
+
+<Layout
+	title="cuedoc example"
+	packages={catalog.packages}
+	heading="Example schemas"
+	tagline="CUE packages extracted to a JSON catalog."
+>
+	<CatalogHome catalog={catalog}>
+		These pages are generated from the CUE modules in <code>examples/</code>.
+		Open a package, then a definition card.
+	</CatalogHome>
+</Layout>

@@ -1,0 +1,50 @@
+---
+import type { Package } from 'cuedoc'
+import PackageList from '../components/PackageList.astro'
+import '../styles/theme.css'
+
+interface Props {
+	title: string
+	packages: Package[]
+	current?: string
+	heading?: string
+	tagline?: string
+	homeHref?: string
+	favicon?: string
+}
+
+const {
+	title,
+	packages,
+	current,
+	heading = 'cuedoc',
+	tagline = 'CUE schema catalog',
+	homeHref = '/',
+	favicon = '/favicon.svg',
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" href={favicon} />
+		<title>{title}</title>
+	</head>
+	<body>
+		<div class="shell">
+			<aside class="side">
+				<p>
+					<a href={homeHref}>cuedoc</a>
+				</p>
+				<h1>{heading}</h1>
+				<p class="tagline">{tagline}</p>
+				<PackageList packages={packages} current={current} />
+			</aside>
+			<main class="main">
+				<slot />
+			</main>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "cuedoc-astro",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Astro UI kit for cuedoc catalogs",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/styles/theme.css",
+    "./layouts/Layout.astro": "./src/layouts/Layout.astro",
+    "./views/CatalogHome.astro": "./src/views/CatalogHome.astro",
+    "./views/PackagePage.astro": "./src/views/PackagePage.astro",
+    "./components/DefinitionCard.astro": "./src/components/DefinitionCard.astro",
+    "./components/ExampleBlock.astro": "./src/components/ExampleBlock.astro",
+    "./components/ImportList.astro": "./src/components/ImportList.astro",
+    "./components/PackageList.astro": "./src/components/PackageList.astro"
+  },
+  "dependencies": {
+    "cuedoc": "file:../js"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  }
+}

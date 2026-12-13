@@ -1,0 +1,14 @@
+#:schema https://pitchfork.jdx.dev/schema.json
+
+# Namespace is the yerk replica id (personal/cuedoc/main) with "/" as ".".
+# Do not use the inner folder name "website" as the namespace.
+
+namespace = "personal.cuedoc.main"
+
+[daemons.dev]
+run = "npm run dev -- --host 127.0.0.1 --port $PORT"
+mise = true
+# Host reservation: 61030-61039.
+# Catalog: ~/.bimker/lib/configs/yerk/ports.toml
+port = { expect = [61030], bump = 9 }
+ready_cmd = "curl -fsS --max-time 2 http://127.0.0.1:$PORT/"

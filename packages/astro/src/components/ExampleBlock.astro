@@ -1,0 +1,17 @@
+---
+import type { Example } from 'cuedoc'
+
+interface Props {
+	example: Example
+}
+
+const { example } = Astro.props
+---
+
+<figure class="example">
+	<figcaption>
+		<code>{example.name}</code>
+	</figcaption>
+	{example.doc && <p class="doc">{example.doc}</p>}
+	<pre><code>{example.cue}</code></pre>
+</figure>

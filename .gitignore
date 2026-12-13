@@ -1,0 +1,33 @@
+# PRJX host-local tree (salotz RFC 28)
+.local/
+
+# RFC 23 host-local agent overrides
+.agents.local.md
+.agents.local/
+
+# mise machine-local overrides / secrets
+.mise.local.toml
+mise.local.toml
+mise.*.local.toml
+
+# pitchfork machine-local overlays
+pitchfork.local.toml
+.config/pitchfork.local.toml
+
+# Agent harness scratch
+.agent-shell/
+
+# Ephemeral staging
+.tmp/
+
+# Go / Node
+dist/
+.astro/
+node_modules/
+.generated/
+
+# Editor / OS noise
+*~
+\#*\#
+.\#*
+.DS_Store

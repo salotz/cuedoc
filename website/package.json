@@ -1,0 +1,21 @@
+{
+  "name": "cuedoc-example",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "predev": "sh ./scripts/extract-catalog",
+    "prebuild": "sh ./scripts/extract-catalog",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.4.13",
+    "cuedoc": "file:../packages/js",
+    "cuedoc-astro": "file:../packages/astro"
+  }
+}

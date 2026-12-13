@@ -1,0 +1,11 @@
+dist/
+.astro/
+node_modules/
+.generated/
+.local/
+.mise.local.toml
+mise.local.toml
+pitchfork.local.toml
+.env
+.DS_Store
+*~
