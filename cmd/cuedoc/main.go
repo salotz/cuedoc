@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"github.com/salotz/cuedoc/internal/extract"
+	"github.com/salotz/cuedoc/internal/version"
 )
 
 func main() {
@@ -24,6 +25,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	output := fs.String("output", "", "write catalog JSON to this file (default stdout)")
 	fs.StringVar(output, "o", "", "short for -output")
+	showVersion := fs.Bool("version", false, "print version and exit")
 	fs.Usage = func() {
 		fmt.Fprintf(stderr, `cuedoc extracts a JSON documentation catalog from CUE schema modules.
 
@@ -45,6 +47,10 @@ overlay; cuedoc does not write cue.mod/local-module.cue.
 			return 0
 		}
 		return 2
+	}
+	if *showVersion {
+		fmt.Fprintln(stdout, version.String())
+		return 0
 	}
 	roots := fs.Args()
 	if len(roots) == 0 {

@@ -68,7 +68,9 @@ jobs:
           mkdir -p dist
           stem="${{ steps.ver.outputs.artifact_stem }}"
           GOOS=linux GOARCH=amd64 \
-            mise exec -- go build -o "dist/${stem}.bin" ./cmd/cuedoc
+            mise exec -- go build \
+              -ldflags "-X github.com/salotz/cuedoc/internal/version.Version=${{ steps.ver.outputs.version }}" \
+              -o "dist/${stem}.bin" ./cmd/cuedoc
           # Archive root = bare `cuedoc` (Go CLI packslip recipe).
           cp "dist/${stem}.bin" dist/cuedoc
           tar -C dist -czf "dist/${stem}.tar.gz" cuedoc

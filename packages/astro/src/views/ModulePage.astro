@@ -1,0 +1,120 @@
+---
+import {
+	catalogModules,
+	docSummary,
+	moduleHref as defaultModuleHref,
+	modulePathBare,
+	packageHref as defaultHref,
+	packageRelPath,
+	packagesInModule,
+	type Catalog,
+	type HrefFor,
+	type Module as CatalogModule,
+	type ModuleHrefFor,
+} from 'cuedoc'
+import DocText from '../components/DocText.astro'
+
+interface Props {
+	catalog: Catalog
+	mod: CatalogModule
+	hrefFor?: HrefFor
+	moduleHrefFor?: ModuleHrefFor
+}
+
+const {
+	catalog,
+	mod,
+	hrefFor = defaultHref,
+	moduleHrefFor = defaultModuleHref,
+} = Astro.props
+const packages = packagesInModule(catalog, mod.path)
+const ctxPkg = packages.find((pkg) => pkg.importPath === mod.path) ?? packages[0]
+const knownModules = new Set(catalogModules(catalog).map((item) => item.path))
+const deps = (mod.deps ?? []).map((dep) => {
+	const bare = modulePathBare(dep.path)
+	return {
+		...dep,
+		bare,
+		href: knownModules.has(bare) ? moduleHrefFor(bare) : undefined,
+	}
+})
+---
+
+<p class="pkg-meta">
+	<span class="pkg-meta-item">
+		<span class="pkg-meta-label">module</span>
+		<code>{mod.path}</code>
+	</span>
+	{
+		mod.languageVersion && (
+			<span class="pkg-meta-item">
+				<span class="pkg-meta-label">language</span>
+				<code>{mod.languageVersion}</code>
+			</span>
+		)
+	}
+</p>
+<h1><code>{mod.path}</code></h1>
+{
+	mod.description && ctxPkg && (
+		<DocText text={mod.description} catalog={catalog} pkg={ctxPkg} hrefFor={hrefFor} />
+	)
+}
+{
+	mod.description && !ctxPkg && (
+		<div class="doc">
+			<p>{mod.description}</p>
+		</div>
+	)
+}
+{
+	deps.length > 0 && (
+		<section class="imports">
+			<h2>Dependencies</h2>
+			<ul>
+				{deps.map((dep) => (
+					<li>
+						{dep.href ? (
+							<a href={dep.href}>
+								<code>{dep.path}</code>
+							</a>
+						) : (
+							<code>{dep.path}</code>
+						)}
+						{dep.version && <span class="pill">{dep.version}</span>}
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}
+{
+	packages.length > 0 && (
+		<section class="imports">
+			<h2>Packages</h2>
+			<ul class="pkg-index">
+				{packages.map((pkg) => {
+					const summary = docSummary(pkg.doc)
+					return (
+						<li>
+							<a href={hrefFor(pkg.importPath)}>
+								<code>{packageRelPath(pkg)}</code>
+							</a>
+							{summary && (
+								<span class="pkg-index-summary">
+									<DocText
+										text={summary}
+										catalog={catalog}
+										pkg={pkg}
+										hrefFor={hrefFor}
+										inline
+									/>
+								</span>
+							)}
+						</li>
+					)
+				})}
+			</ul>
+		</section>
+	)
+}

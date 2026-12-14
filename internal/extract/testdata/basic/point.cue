@@ -1,4 +1,4 @@
-// Geometry primitives for extractor tests.
+// Geometry primitives.
 package basic
 
 // A point on a plane.
@@ -13,12 +13,11 @@ package basic
 // A name that starts with an uppercase letter.
 #Name: string & =~"^[A-Z]"
 
-_cuedoc: {
-	examples: {
-		origin: #Point & {
-			x: 0
-			y: 0
-		}
-		title: #Name & "North"
+_cuedoc: files: point: examples: {
+	// The origin of the coordinate plane.
+	origin: #Point & {
+		x: 0
+		y: 0
 	}
+	title: #Name & "North"
 }

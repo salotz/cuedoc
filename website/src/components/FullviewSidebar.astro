@@ -1,0 +1,98 @@
+---
+import Default from '@astrojs/starlight/components/Sidebar.astro'
+---
+
+<button
+	type="button"
+	class="toggle-left-side-bar-btn"
+	aria-label="Fold navigation"
+	aria-expanded="true"
+	title="Fold navigation"
+>
+	<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+		<path
+			fill="currentColor"
+			d="M15.41 16.58L10.83 12l4.58-4.59L14 6l-6 6 6 6z"
+		></path>
+	</svg>
+</button>
+<Default />
+
+<script>
+	import config from 'virtual:starlight-fullview-mode-config'
+
+	const collapsedWidth = config.leftSidebarCollapsedWidth || '50px'
+	const expandedWidth = config.leftSidebarExpandedWidth
+
+	function boot() {
+		const btn = document.querySelector('.toggle-left-side-bar-btn')
+		const pane = document.querySelector('.sidebar-pane')
+		const frame = document.querySelector('.main-frame')
+		const nav = pane?.querySelector('ul.top-level')
+		if (
+			!(btn instanceof HTMLElement) ||
+			!(pane instanceof HTMLElement) ||
+			!(frame instanceof HTMLElement)
+		) {
+			return
+		}
+
+		const apply = (collapsed) => {
+			document.body.classList.toggle('main-side-bar-collapsed', collapsed)
+			pane.classList.toggle('sidebar-pane-collapsed', collapsed)
+			if (collapsed) {
+				pane.style.width = collapsedWidth
+				pane.style.overflow = 'hidden'
+				document.documentElement.style.setProperty('--sl-content-inline-start', collapsedWidth)
+				frame.style.paddingInlineStart = collapsedWidth
+				if (nav instanceof HTMLElement) {
+					nav.style.opacity = '0'
+				}
+				btn.setAttribute('aria-expanded', 'false')
+			} else {
+				pane.style.width = expandedWidth ?? ''
+				pane.style.overflow = ''
+				document.documentElement.style.setProperty(
+					'--sl-content-inline-start',
+					expandedWidth ?? 'var(--sl-sidebar-width)',
+				)
+				frame.style.paddingInlineStart = expandedWidth ?? ''
+				if (nav instanceof HTMLElement) {
+					nav.style.opacity = ''
+				}
+				btn.setAttribute('aria-expanded', 'true')
+			}
+			try {
+				sessionStorage.setItem('mainSideBarCollapsed', collapsed ? 'true' : 'false')
+			} catch {
+				/* private mode */
+			}
+		}
+
+		if (config.rotateSidebarToggleWhenClosed) {
+			btn.classList.add('rotates')
+		}
+		btn.addEventListener('click', () => {
+			apply(!document.body.classList.contains('main-side-bar-collapsed'))
+		})
+
+		const mobile = window.matchMedia('only screen and (max-width: 800px)')
+		const start = () => {
+			if (mobile.matches) {
+				apply(false)
+				return
+			}
+			let stored = false
+			try {
+				stored = sessionStorage.getItem('mainSideBarCollapsed') === 'true'
+			} catch {
+				stored = false
+			}
+			apply(stored)
+		}
+		mobile.addEventListener('change', start)
+		start()
+	}
+
+	boot()
+</script>

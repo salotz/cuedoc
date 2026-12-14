@@ -1,6 +1,6 @@
 ---
 import {
-	compactCueType,
+	splitCueConstraints,
 	definitionAnchor,
 	definitionHref,
 	fieldLeafKind,
@@ -25,24 +25,34 @@ interface Props {
 
 const { def, catalog, pkg, hrefFor = defaultHref } = Astro.props
 const id = definitionAnchor(def.name)
-const rows = (def.fields ?? []).map((field) => ({
-	field,
-	typeCue: compactCueType(field.cue ?? ''),
-	leaf: fieldLeafKind(field),
-	map: fieldMapKind(field),
-}))
+const rows = (def.fields ?? []).map((field) => {
+	const parts = splitCueConstraints(field.cue ?? '')
+	return {
+		field,
+		typeCue: parts.type,
+		constraints: parts.constraints,
+		leaf: fieldLeafKind(field),
+		map: fieldMapKind(field),
+	}
+})
 const showKind = rows.some((row) => row.leaf || row.map)
+const showConstraints = rows.some((row) => row.constraints)
 const examples = def.examples ?? []
 ---
 
 <article class="def-card" id={id}>
 	<header>
-		<h2>
+		<h3>
 			<a href={definitionHref(pkg.importPath, def.name, hrefFor)}>
 				<code>{def.name}</code>
 			</a>
-		</h2>
+		</h3>
 		<span class="kind">{def.kind}</span>
+		{def.file && (
+			<span class="file">
+				<code>{def.file}</code>
+			</span>
+		)}
 	</header>
 	{def.doc && <DocText text={def.doc} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />}
 	<CueCode code={def.cue} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
@@ -53,13 +63,14 @@ const examples = def.examples ?? []
 					<tr>
 						<th>Field</th>
 						<th>Type</th>
+						{showConstraints && <th>Constraints</th>}
 						{showKind && <th>Kind</th>}
 						<th></th>
 						<th>Doc</th>
 					</tr>
 				</thead>
 				<tbody>
-					{rows.map(({ field, typeCue, leaf, map }) => (
+					{rows.map(({ field, typeCue, constraints, leaf, map }) => (
 						<tr>
 							<td>
 								<code>{field.name}</code>
@@ -71,6 +82,18 @@ const examples = def.examples ?? []
 									field.kind
 								)}
 							</td>
+							{showConstraints && (
+								<td class="field-constraints">
+									{constraints && (
+										<CueInline
+											code={constraints}
+											catalog={catalog}
+											pkg={pkg}
+											hrefFor={hrefFor}
+										/>
+									)}
+								</td>
+							)}
 							{showKind && (
 								<td>
 									{map && <span class="kind">{map}</span>}
@@ -81,7 +104,17 @@ const examples = def.examples ?? []
 								{field.optional && <span class="pill">optional</span>}
 								{field.definition && <span class="pill">def</span>}
 							</td>
-							<td>{field.doc}</td>
+							<td>
+								{field.doc && (
+									<DocText
+										text={field.doc}
+										catalog={catalog}
+										pkg={pkg}
+										hrefFor={hrefFor}
+										inline
+									/>
+								)}
+							</td>
 						</tr>
 					))}
 				</tbody>

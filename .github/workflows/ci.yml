@@ -33,7 +33,7 @@ jobs:
         run: mise exec -- go vet ./...
 
       - name: Catalog unit tests
-        run: mise exec -- node --test packages/js/src/catalog.test.ts
+        run: mise exec -- node --test packages/js/src/catalog.test.ts packages/js/src/doc.test.ts
 
       - name: Example site build
         working-directory: website

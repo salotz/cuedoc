@@ -7,21 +7,22 @@ CUE stays the authoring language (`#Type` definitions, `//` comments,
 catalog. A site renders that catalog; this repo’s [`website/`](website/)
 is the first one.
 
-**Users:** [docs/](docs/) (install, tutorial, CLI, authoring, Astro host).
+**Users:** [docs](website/src/content/docs/docs/) (install, tutorial, CLI, authoring, Astro host).
 
 There is no npm registry package. The CLI is a binary. JavaScript
 libraries are installed from this git repo
-([install](docs/how-to/install.md)).
+([install](website/src/content/docs/docs/getting-started/install.mdoc)).
 
 ## Layout
 
+- [`.appinfo/`](.appinfo/): RFC 030 usage context for the Go CLI
 - [`cmd/cuedoc`](cmd/cuedoc): Go CLI (extractor)
 - [`schema/`](schema/): CUE module `salotz.info/cuedoc` (`#Cuedoc`)
 - [`packages/js`](packages/js): JS `cuedoc` (catalog types)
 - [`packages/astro`](packages/astro): JS `cuedoc-astro` (Astro UI)
-- [`website/`](website/): project site (port **61030**)
+- [`website/`](website/): project Starlight site (port **61030**)
 - [`examples/`](examples/): dogfood CUE modules
-- [`docs/`](docs/): user guide
+- [`website/src/content/docs/docs/`](website/src/content/docs/docs/): docs
 - [`design/`](design/): goals and architecture
 
 ## Tooling (this checkout)

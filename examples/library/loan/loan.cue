@@ -1,20 +1,9 @@
-// Circulation: patrons and loans.
+// Open and returned loans.
 package loan
 
-import (
-	"salotz.info/cuedoc"
-	isbnmod "example.com/isbn"
-	lib "example.com/library"
-)
+import isbnmod "example.com/isbn"
 
-// A library card holder.
-#Patron: {
-	id:    string & =~"^[a-z0-9-]+$"
-	name:  string
-	email: string
-}
-
-// An open or returned loan of one ISBN.
+// An open or returned loan of one `isbnmod.#ISBN`.
 #Loan: {
 	patron: #Patron.id
 	isbn:   isbnmod.#ISBN
@@ -23,21 +12,11 @@ import (
 	back?:  string
 }
 
-// A hold placed on a title.
-#Hold: {
-	patron: #Patron.id
-	isbn:   isbnmod.#ISBN
-	since:  string
-	book?:  lib.#Book
-}
-
-_cuedoc: cuedoc.#Cuedoc & {
-	examples: {
-		open: #Loan & {
-			patron: "ada-lovelace"
-			isbn:   "9780441172719"
-			out:    "2026-01-03"
-			due:    "2026-01-24"
-		}
+_cuedoc: files: loan: examples: {
+	open: #Loan & {
+		patron: "ada-lovelace"
+		isbn:   "9780441172719"
+		out:    "2026-01-03"
+		due:    "2026-01-24"
 	}
 }

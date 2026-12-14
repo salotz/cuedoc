@@ -1,6 +1,8 @@
 ---
 import {
 	splitDocBlocks,
+	renderDocHtml,
+	renderDocInline,
 	packageHref as defaultHref,
 	type Catalog,
 	type HrefFor,
@@ -13,22 +15,28 @@ interface Props {
 	catalog: Catalog
 	pkg: Package
 	hrefFor?: HrefFor
+	inline?: boolean
 }
 
-const { text, catalog, pkg, hrefFor = defaultHref } = Astro.props
-const blocks = splitDocBlocks(text)
+const { text, catalog, pkg, hrefFor = defaultHref, inline = false } = Astro.props
+const blocks = inline ? [] : splitDocBlocks(text)
+const inlineHtml = inline ? renderDocInline(text, catalog, pkg, hrefFor) : ''
 ---
 
 {
-	blocks.length > 0 && (
-		<div class="doc">
-			{blocks.map((block) =>
-				block.type === 'code' ? (
-					<CueCode code={block.text} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
-				) : (
-					<p class="doc-prose">{block.text}</p>
-				),
-			)}
-		</div>
+	inline ? (
+		inlineHtml && <span class="doc-inline" set:html={inlineHtml} />
+	) : (
+		blocks.length > 0 && (
+			<div class="doc">
+				{blocks.map((block) =>
+					block.type === 'code' ? (
+						<CueCode code={block.text} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
+					) : (
+						<div class="doc-prose" set:html={renderDocHtml(block.text, catalog, pkg, hrefFor)} />
+					),
+				)}
+			</div>
+		)
 	)
 }

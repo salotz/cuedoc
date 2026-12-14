@@ -4,7 +4,21 @@ export const KIND_CATALOG = 'Catalog'
 export type Catalog = {
 	apiVersion: string
 	kind: string
+	modules?: Module[]
 	packages: Package[]
+}
+
+export type Module = {
+	path: string
+	description?: string
+	languageVersion?: string
+	sourceKind?: string
+	deps?: ModuleDep[]
+}
+
+export type ModuleDep = {
+	path: string
+	version?: string
 }
 
 export type Package = {
@@ -13,8 +27,15 @@ export type Package = {
 	name: string
 	dir?: string
 	doc?: string
+	files?: File[]
 	imports?: Import[]
 	definitions?: Definition[]
+	examples?: Example[]
+}
+
+export type File = {
+	path: string
+	doc?: string
 	examples?: Example[]
 }
 
@@ -28,6 +49,7 @@ export type Definition = {
 	doc?: string
 	kind: string
 	cue: string
+	file?: string
 	fields?: Field[]
 	examples?: Example[]
 }
@@ -62,6 +84,8 @@ export type CueTextPart =
 
 export type HrefFor = (importPath: string) => string
 
+export type ModuleHrefFor = (modulePath: string) => string
+
 export function parseCatalog(json: string | unknown): Catalog {
 	const data = (typeof json === 'string' ? JSON.parse(json) : json) as Catalog
 	if (!data || typeof data !== 'object') {
@@ -76,6 +100,9 @@ export function parseCatalog(json: string | unknown): Catalog {
 	if (!Array.isArray(data.packages)) {
 		throw new Error('catalog.packages must be an array')
 	}
+	if (data.modules !== undefined && !Array.isArray(data.modules)) {
+		throw new Error('catalog.modules must be an array')
+	}
 	return data
 }
 
@@ -83,8 +110,79 @@ export function packageByImportPath(catalog: Catalog, importPath: string): Packa
 	return catalog.packages.find((pkg) => pkg.importPath === importPath)
 }
 
+/** First non-empty line of a docstring (Python-style summary). */
+export function docSummary(src?: string): string {
+	if (!src) {
+		return ''
+	}
+	for (const line of src.replace(/\r\n/g, '\n').split('\n')) {
+		const t = line.trim()
+		if (t) {
+			return t
+		}
+	}
+	return ''
+}
+
 export function packageHref(importPath: string): string {
 	return `/packages/${importPath}/`
+}
+
+export function moduleHref(modulePath: string): string {
+	return `/modules/${modulePath}/`
+}
+
+export function moduleByPath(catalog: Catalog, path: string): Module | undefined {
+	return catalogModules(catalog).find((mod) => mod.path === path)
+}
+
+/** Modules listed in the catalog, or derived from package.module. */
+export function catalogModules(catalog: Catalog): Module[] {
+	if (catalog.modules && catalog.modules.length > 0) {
+		return catalog.modules
+	}
+	const seen = new Set<string>()
+	const out: Module[] = []
+	for (const pkg of catalog.packages) {
+		if (seen.has(pkg.module)) {
+			continue
+		}
+		seen.add(pkg.module)
+		out.push({ path: pkg.module })
+	}
+	return out
+}
+
+export function packagesInModule(catalog: Catalog, modulePath: string): Package[] {
+	return catalog.packages.filter((pkg) => pkg.module === modulePath)
+}
+
+/** Path of a package inside its module (`loan`, or the package name at the root). */
+export function packageRelPath(pkg: Package): string {
+	if (pkg.importPath === pkg.module) {
+		return pkg.name
+	}
+	if (pkg.importPath.startsWith(`${pkg.module}/`)) {
+		return pkg.importPath.slice(pkg.module.length + 1)
+	}
+	return pkg.name
+}
+
+export function packageAnchor(importPath: string): string {
+	if (!importPath) {
+		return 'pkg'
+	}
+	const slug = importPath.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+	return `pkg-${slug || 'package'}`
+}
+
+/** Module path without a `@vN` suffix (deps keys include the major). */
+export function modulePathBare(path: string): string {
+	const at = path.lastIndexOf('@')
+	if (at <= 0) {
+		return path
+	}
+	return path.slice(0, at)
 }
 
 export function definitionAnchor(name: string): string {
@@ -93,6 +191,63 @@ export function definitionAnchor(name: string): string {
 
 export function definitionHref(importPath: string, name: string, hrefFor: HrefFor = packageHref): string {
 	return `${hrefFor(importPath)}#${definitionAnchor(name)}`
+}
+
+export type FileSection = {
+	path: string
+	doc?: string
+	examples?: Example[]
+	definitions: Definition[]
+}
+
+/** Heading id for a source file on a package page. */
+export function fileAnchor(path: string): string {
+	if (!path) {
+		return 'package'
+	}
+	const slug = path
+		.replace(/\\/g, '/')
+		.replace(/[^A-Za-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '')
+	return `file-${slug || 'source'}`
+}
+
+/** Group definitions under catalog files, then any leftover paths. */
+export function fileSections(pkg: Package): FileSection[] {
+	const files = pkg.files ?? []
+	const defs = pkg.definitions ?? []
+	const seen = new Set<string>()
+	const out: FileSection[] = []
+	for (const file of files) {
+		seen.add(file.path)
+		out.push({
+			path: file.path,
+			doc: file.doc,
+			examples: file.examples,
+			definitions: defs.filter((def) => def.file === file.path),
+		})
+	}
+	const extra = new Map<string, Definition[]>()
+	const unfiled: Definition[] = []
+	for (const def of defs) {
+		if (!def.file) {
+			unfiled.push(def)
+			continue
+		}
+		if (seen.has(def.file)) {
+			continue
+		}
+		const list = extra.get(def.file) ?? []
+		list.push(def)
+		extra.set(def.file, list)
+	}
+	for (const [path, definitions] of extra) {
+		out.push({ path, definitions })
+	}
+	if (unfiled.length > 0) {
+		out.push({ path: '', definitions: unfiled })
+	}
+	return out
 }
 
 const DEF_NAME = /^#[A-Za-z][A-Za-z0-9_]*/
@@ -275,6 +430,89 @@ const PATTERN_MAP = /^\{\s*\[([^\]]+)\]:\s*([\s\S]+)\s*\}$/
 
 function hasExtraStructFields(value: string): boolean {
 	return /(?:^|[,\n])\s*[A-Za-z_#][\w]*\s*\??\s*:/.test(value)
+}
+
+export type CueTypeParts = {
+	type: string
+	constraints?: string
+}
+
+const BOUND_CONJUNCT = /^(?:>=|<=|==|!=|=~|!~|[<>])/
+
+function splitTopLevelAmpersand(src: string): string[] {
+	const out: string[] = []
+	let buf = ''
+	let depth = 0
+	let quote: string | undefined
+	let escape = false
+	for (const c of src) {
+		if (quote) {
+			buf += c
+			if (escape) {
+				escape = false
+				continue
+			}
+			if (c === '\\') {
+				escape = true
+				continue
+			}
+			if (c === quote) {
+				quote = undefined
+			}
+			continue
+		}
+		if (c === '"' || c === '`' || c === "'") {
+			quote = c
+			buf += c
+			continue
+		}
+		if (c === '(' || c === '[' || c === '{') {
+			depth++
+			buf += c
+			continue
+		}
+		if (c === ')' || c === ']' || c === '}') {
+			depth = Math.max(0, depth - 1)
+			buf += c
+			continue
+		}
+		if (depth === 0 && c === '&') {
+			const part = buf.trim()
+			if (part) {
+				out.push(part)
+			}
+			buf = ''
+			continue
+		}
+		buf += c
+	}
+	const tail = buf.trim()
+	if (tail) {
+		out.push(tail)
+	}
+	return out
+}
+
+/** Pull CUE bounds (`>=1000`, `=~"..."`) off a conjunction into constraints. */
+export function splitCueConstraints(cue: string): CueTypeParts {
+	const t = compactCueType(cue)
+	const parts = splitTopLevelAmpersand(t)
+	if (parts.length < 2) {
+		return { type: t }
+	}
+	const base: string[] = []
+	const bounds: string[] = []
+	for (const part of parts) {
+		if (BOUND_CONJUNCT.test(part)) {
+			bounds.push(part)
+		} else {
+			base.push(part)
+		}
+	}
+	if (base.length === 0 || bounds.length === 0) {
+		return { type: t }
+	}
+	return { type: base.join(' & '), constraints: bounds.join(' & ') }
 }
 
 // compactCueType folds a pattern-only map onto one line:

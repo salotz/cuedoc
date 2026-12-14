@@ -1,0 +1,133 @@
+---
+title: Authoring
+description: "// comments, _cuedoc.cue, file examples, and #Cuedoc."
+---
+
+cuedoc does not add a second IDL. Write normal CUE.
+
+## Modules
+
+CUE already has module metadata in `cue.mod/module.cue`. Use the
+official `description` field for the module overview (Markdown
+subset, same as `//` comments). Do not put site URLs there.
+
+```cue {% title="cue.mod/module.cue" %}
+module: "example.com/library"
+language: {
+	version: "v0.17.0"
+}
+description: """
+	Lending-library catalog: books, authors, and circulation (`loan`).
+	"""
+```
+
+`language.version` and `deps` are shown on the module page. Extra
+tool data can go under `custom` (namespaced by module path); cuedoc
+does not require that yet.
+
+There is no CUE “project” that wraps several modules. A cuedoc
+catalog is one extract run: one or more module roots, each with its
+packages.
+
+## Docstrings
+
+`//` comments. The extractor uses CUE’s documentation comments, not a
+regex over source.
+
+| Where | Catalog |
+| --- | --- |
+| Above `package` in `cuedoc.cue` | Package overview |
+| Above `package` in other `.cue` files | That file |
+| Above a `#Name` or field | That definition or field |
+| Above an example name under `_cuedoc` | That fixture |
+
+Comments are a **Markdown subset**: paragraphs, `*emphasis*`,
+`**strong**`, lists, `` `code` ``, and `[text](url)` (`http`/`https`,
+`mailto`, `/…`, `#…`). HTML is escaped. No headings — `#Book` is not
+an `h1`.
+
+Type links: wrap a name in backticks. `` `#Book` `` and
+`` `isbnmod.#ISBN` `` become links when that name resolves in the
+catalog (same rules as CUE snippets: this package, or an import
+alias). Unknown names stay code.
+
+```cue
+// A catalogued edition.
+//
+// Writers are `#Author`. `isbn` is `isbnmod.#ISBN`.
+#Book: {
+	// Each element is `#Author`.
+	authors: [...#Author]
+}
+```
+
+Indented lines in a comment are CUE samples on the site (godoc
+convention), not Markdown:
+
+```cue
+// Bind examples at the package root:
+//
+//	_cuedoc: cuedoc.#Cuedoc & {
+//		examples: { ten: #ISBN10 & "0306406152" }
+//	}
+```
+
+## `cuedoc.cue`
+
+Constrain the hidden `_cuedoc` field here. Import
+`salotz.info/cuedoc`. Schema files unify fragments into the same
+field, so they do not need that import.
+
+```cue {% title="cuedoc.cue" %}
+// ISBN-10 and ISBN-13 identifiers.
+package isbn
+
+import "salotz.info/cuedoc"
+
+_cuedoc: cuedoc.#Cuedoc & {
+	examples: {
+		either: #ISBN & "9780140449136"
+	}
+}
+```
+
+`salotz.info/cuedoc` does not import example schemas. Example
+packages import it.
+
+## File examples
+
+Keep fixtures next to the schemas they illustrate. The key under
+`files` is the file stem (`isbn10` for `isbn10.cue`):
+
+```cue {% title="isbn10.cue" %}
+// Ten-digit ISBN identifiers.
+package isbn
+
+// Ten-digit ISBN. The last character may be X.
+#ISBN10: string & =~"^[0-9]{9}[0-9Xx]$"
+
+_cuedoc: files: isbn10: examples: {
+	ten: #ISBN10 & "0306406152"
+}
+```
+
+`_cuedoc.examples` on `cuedoc.cue` is for fixtures that span files.
+Each example should be `#Def & concrete` so a bad fixture fails
+package load. The extractor attaches the example to that definition.
+
+`#Cuedoc` / `#FileDoc` live in this repo at `schema/` (module
+`salotz.info/cuedoc`). There is no CUE module registry for it yet.
+Point your module at a checkout (replace) **or** pass that `schema/`
+directory as an extra extract root so cuedoc’s overlay can see it.
+
+## What is extracted
+
+- `#` definitions (not regular data fields at package root)
+- Struct fields, including optional
+- Imports
+- Package comment from `cuedoc.cue`
+- Per-file comments and `_cuedoc.files.<stem>.examples`
+
+Hidden helpers (`_digit`, …) are not catalogued as definitions.
+On leaf constraints, written `#Name` references stay in the dump;
+hidden interpolations used only as regex guts may be expanded.

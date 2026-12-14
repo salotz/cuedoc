@@ -10,6 +10,7 @@ root = Path(sys.argv[1])
 needles = (
     'href="/schema/',
     'href="/examples/',
+    'href="/docs/',
     'href="/favicon.svg"',
     'src="/_astro/',
     'href="/_astro/',

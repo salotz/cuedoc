@@ -23,15 +23,16 @@ No npm registry. Example site in `website/` before any other consumer.
 ### Pointers
 
 - [README.md](./README.md): human hub
-- [docs/](docs/): user guide
+- [website/src/content/docs/docs/](website/src/content/docs/docs/): docs
 - [design/goals.md](./design/goals.md)
 - [contributing/development.md](./contributing/development.md)
 - [`.agents/plans/`](.agents/plans/): current plan
+- [`.appinfo/meta.toml`](.appinfo/meta.toml): RFC 030/031 CLI product info
 - `cmd/cuedoc`: CLI
 - `packages/js`: JS `cuedoc` (git)
 - `packages/astro`: JS `cuedoc-astro` (git)
 - `schema/`: CUE module `salotz.info/cuedoc`
-- `website/`: project Astro site (port 61030)
+- `website/`: project Starlight site (port 61030)
 
 ### Tooling entrypoints
 

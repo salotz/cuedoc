@@ -1,10 +1,12 @@
 ---
 import { packageByImportPath } from 'cuedoc'
 import PackagePage from 'cuedoc-astro/views/PackagePage.astro'
-import DocsShell from '../../layouts/DocsShell.astro'
+import CatalogShell from '../../layouts/CatalogShell.astro'
 import {
 	examplePackages,
 	loadSiteCatalog,
+	packageHeadings,
+	siteModuleHref,
 	sitePackageHref,
 } from '../../catalog.ts'
 
@@ -24,14 +26,20 @@ const pkg = packageByImportPath(catalog, importPath)
 if (!pkg) {
 	throw new Error(`unknown package ${importPath}`)
 }
+const headings = packageHeadings(pkg)
 ---
 
-<DocsShell
-	title={`${pkg.importPath} · cuedoc`}
-	catalog={catalog}
-	packages={examplePackages(catalog)}
-	current={pkg.importPath}
-	area="examples"
+<CatalogShell
+	title={pkg.importPath}
+	description={pkg.doc?.split('\n')[0]}
+	headings={headings}
 >
-	<PackagePage catalog={catalog} pkg={pkg} hrefFor={sitePackageHref} />
-</DocsShell>
+	<div class="cuedoc-catalog">
+		<PackagePage
+			catalog={catalog}
+			pkg={pkg}
+			hrefFor={sitePackageHref}
+			moduleHrefFor={siteModuleHref}
+		/>
+	</div>
+</CatalogShell>

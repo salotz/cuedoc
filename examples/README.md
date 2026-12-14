@@ -1,9 +1,15 @@
 # Example schemas
 
 Dogfood CUE modules for the extractor and the project site.
-`library` imports `salotz.info/cuedoc` and binds `_cuedoc`.
-`isbn` is the types module those fixtures use (and that
-`salotz.info/cuedoc` imports for its own examples).
+
+Each package has `cuedoc.cue` for the package overview and
+cross-file fixtures (CUE ignores `_*.cue`). Schema files keep
+`_cuedoc.files.<stem>.examples` next to the types.
+
+Each package imports `salotz.info/cuedoc` in `cuedoc.cue`. The
+schema module does not import these examples.
+
+Module overview is `description` in each `cue.mod/module.cue`.
 
 | Module | Packages |
 |--------|----------|

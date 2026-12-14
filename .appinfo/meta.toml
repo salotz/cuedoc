@@ -1,0 +1,32 @@
+# Application info (salotz RFC 030) + environment registry (RFC 031).
+# Value types/policies: RFC 032. Name form: RFC 027 (CUEDOC__ field style).
+#
+# Static usage context for humans, agents, and help tooling.
+# The Go CLI currently reads no CUEDOC__ knobs; keep this file aligned
+# with any in-code registry if those are added.
+#
+# Do not put CUEDOC__* under PRJX [project.env-vars] (.config/_project-meta.toml).
+# Packslip (release.yml) is signed install metadata, not this file.
+
+version = "v0"
+
+[project]
+name = "cuedoc"
+summary = "Documentation generator for CUE schema modules"
+uri = "https://github.com/salotz/cuedoc"
+
+[products.cuedoc-cli]
+name = "cuedoc CLI"
+command = "cuedoc"
+summary = "Extract a JSON documentation catalog from CUE module roots"
+description = """
+Loads CUE module roots (directories with cue.mod/module.cue) and writes
+a JSON catalog (apiVersion cuedoc/v1alpha1). Local dependencies that are
+also arguments are resolved with an in-memory overlay; cuedoc does not
+write cue.mod/local-module.cue. Optional extract subcommand is the same
+as the default invocation.
+"""
+uri = "https://github.com/salotz/cuedoc"
+
+[env]
+env_prefix = "CUEDOC"

@@ -1,40 +1,66 @@
 // Authoring schema for cuedoc.
 //
-// Docstrings are `//` comments on the package, definition, or field.
-// They are not part of this struct.
+// Docstrings are `//` comments on `cuedoc.cue` (package), other
+// files (file), a definition, or a field.
 //
-// Bind examples at the package root:
+// Schema files keep examples next to the types. `cuedoc.cue`
+// constrains `_cuedoc` and holds fixtures that span files.
+// CUE does not load `_*.cue`, so the meta file cannot be `_cuedoc.cue`.
 //
 //	import "salotz.info/cuedoc"
-//	import isbn "example.com/isbn"
 //
 //	_cuedoc: cuedoc.#Cuedoc & {
 //		examples: {
-//			ten: isbn.#ISBN10 & "0306406152"
+//			empty: #Cuedoc & {}
 //		}
 //	}
 package cuedoc
 
-import isbn "example.com/isbn"
-
-// Hidden package-level documentation struct. The field must be named
-// `_cuedoc`.
-#Cuedoc: {
-	// Named fixtures. Each value should be `#Def & concrete` so a bad
-	// example fails package load.
+// Per-file documentation fragment. Unify under `_cuedoc.files`.
+// Keys are file stems (`isbn10` for `isbn10.cue`).
+#FileDoc: {
+	// Named fixtures for schemas in this file. Each value should be
+	// `#Def & concrete` so a bad example fails package load.
 	examples?: {
 		[string]: _
 	}
 }
 
+// Hidden package-level documentation struct. The field must be named
+// `_cuedoc`. Constrain it with `#Cuedoc` in `cuedoc.cue`; schema files
+// unify `files.<stem>` fragments into the same field.
+#Cuedoc: {
+	// Package-level fixtures (cross-file).
+	examples?: {
+		[string]: _
+	}
+
+	// Per-file contributions.
+	files?: {
+		[string]: #FileDoc
+	}
+}
+
 _cuedoc: #Cuedoc & {
 	examples: {
-		// Typical `_cuedoc` binding: named `#Def & concrete` fixtures.
+		// Typical `_cuedoc` binding: package-level and per-file fixtures.
 		typical: #Cuedoc & {
 			examples: {
-				ten:      isbn.#ISBN10 & "0306406152"
-				thirteen: isbn.#ISBN13 & "9780306406157"
-				either:   isbn.#ISBN & "9780140449136"
+				empty: #Cuedoc & {}
+			}
+			files: {
+				cuedoc: {
+					examples: {
+						empty: #Cuedoc & {}
+					}
+				}
+			}
+		}
+	}
+	files: {
+		cuedoc: {
+			examples: {
+				empty: #Cuedoc & {}
 			}
 		}
 	}

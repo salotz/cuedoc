@@ -1,0 +1,71 @@
+---
+title: Astro
+description: cuedoc-astro layout, views, and default theme.
+sidebar:
+  order: 3
+---
+
+The **`cuedoc-astro`** package (`packages/astro`) is a plain Astro UI
+kit for a catalog. It is **not** Starlight-specific.
+
+Peers: Astro 7 and [`cuedoc`](../javascript/). Installed from **this
+git repository**, never from the npm registry. See
+[Installation](../getting-started/install/) and
+[Host an Astro site](../guides/host-an-astro-site/).
+
+This project site wraps the same views in Starlight chrome. A thin
+host can use the kit alone.
+
+```astro
+---
+import { parseCatalog } from 'cuedoc'
+import Layout from 'cuedoc-astro/layouts/Layout.astro'
+import CatalogHome from 'cuedoc-astro/views/CatalogHome.astro'
+import catalogJson from '../catalog.json'
+import 'cuedoc-astro/theme.css'
+
+const catalog = parseCatalog(catalogJson)
+---
+
+<Layout title="Schemas" packages={catalog.packages}>
+	<CatalogHome catalog={catalog} />
+</Layout>
+```
+
+## Exports
+
+| Export | Use |
+|--------|-----|
+| `cuedoc-astro/theme.css` | Default `--cuedoc-*` tokens |
+| `cuedoc-astro/layouts/Layout.astro` | Sidebar + main slot |
+| `cuedoc-astro/views/CatalogHome.astro` | Package index |
+| `cuedoc-astro/views/ModulePage.astro` | One module (description + package list) |
+| `cuedoc-astro/views/PackagePage.astro` | One package |
+| `cuedoc-astro/components/DefinitionCard.astro` | One definition |
+| `cuedoc-astro/components/ExampleBlock.astro` | One example |
+| `cuedoc-astro/components/ImportList.astro` | Package imports |
+| `cuedoc-astro/components/PackageList.astro` | Sidebar package list |
+
+`Layout` and the views take `hrefFor` when package routes are not
+`/packages/<importPath>/`, and `moduleHrefFor` when module routes
+are not `/modules/<modulePath>/`. Same callbacks as the
+[JavaScript](./javascript/) helpers.
+
+On a package page the **module** label links to the module page.
+
+CUE snippets use Astro `<Code lang="cue">`. Definition names become
+links when they resolve in the catalog.
+
+Docstrings (`DocText`) are Markdown. `` `#Name` `` in comments links
+like CUE snippets. Indented comment lines stay CUE samples. See
+[Authoring](../design/authoring/).
+
+## Theme
+
+Import `cuedoc-astro/theme.css`, then override tokens on `html` or
+`:root`. This site maps them onto Starlight colors in
+`website/src/styles/catalog.css`.
+
+`--cuedoc-bg`, `--cuedoc-fg`, `--cuedoc-muted`, `--cuedoc-card`,
+`--cuedoc-line`, `--cuedoc-accent`, `--cuedoc-code-bg`,
+`--cuedoc-side`, `--cuedoc-font-sans`, `--cuedoc-font-mono`.

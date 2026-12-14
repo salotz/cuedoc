@@ -12,7 +12,10 @@ mise run build
 
 Expect [http://127.0.0.1:61030/](http://127.0.0.1:61030/).
 Pitchfork namespace: `personal.cuedoc.main`.
-Agents do not start the daemon unless asked.
+Daemons: `mise run up` / `restart` / `down` / `status`.
+Agents do not start or restart the daemon unless asked.
 
 `npm run build` / `npm run dev` refresh
 `.generated/catalog.json` via [`scripts/extract-catalog`](../scripts/extract-catalog).
+User guide pages are authored under
+[`src/content/docs/docs/`](../src/content/docs/docs/) (Markdoc).

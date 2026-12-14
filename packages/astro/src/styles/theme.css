@@ -169,6 +169,41 @@ a.cue-def:hover {
 	font-size: 0.9rem;
 }
 
+.pkg-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1.25rem;
+	margin: 0 0 0.75rem;
+	font-size: 0.9rem;
+	color: var(--cuedoc-muted);
+}
+
+.pkg-meta-link {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.35rem 0.4rem;
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+.pkg-meta-link:hover {
+	color: var(--cuedoc-accent);
+}
+
+.pkg-meta-link code {
+	color: inherit;
+}
+
+.pkg-meta-label {
+	margin-right: 0.4rem;
+	font-size: 0.75em;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
 .lede {
 	color: var(--cuedoc-muted);
 	max-width: 40rem;
@@ -182,6 +217,29 @@ a.cue-def:hover {
 	border-radius: 6px;
 	padding: 1rem 1.15rem;
 	margin: 1.25rem 0;
+}
+
+.def-card,
+.file-section,
+.example {
+	scroll-margin-top: 4.5rem;
+}
+
+.def-card:target,
+.example:target {
+	border-color: var(--cuedoc-accent);
+	box-shadow:
+		inset 4px 0 0 var(--cuedoc-accent),
+		0 0 0 3px color-mix(in srgb, var(--cuedoc-accent) 28%, transparent);
+}
+
+.file-section:target > h2 {
+	background: color-mix(in srgb, var(--cuedoc-accent) 14%, transparent);
+	box-shadow: inset 4px 0 0 var(--cuedoc-accent);
+	border-radius: 4px;
+	padding: 0.35rem 0.65rem;
+	margin-left: -0.65rem;
+	margin-right: -0.65rem;
 }
 
 .def-card header {
@@ -217,12 +275,35 @@ a.cue-def:hover {
 	border-radius: 999px;
 }
 
-.doc {
-	white-space: pre-wrap;
-}
-
 .doc-prose {
 	margin: 0 0 0.75rem;
+}
+
+.doc-prose:last-child {
+	margin-bottom: 0;
+}
+
+.doc-prose p,
+.doc-prose ul,
+.doc-prose ol {
+	margin: 0 0 0.65rem;
+}
+
+.doc-prose p:last-child,
+.doc-prose ul:last-child,
+.doc-prose ol:last-child {
+	margin-bottom: 0;
+}
+
+.doc-prose ul,
+.doc-prose ol {
+	padding-left: 1.2rem;
+}
+
+.doc-prose code,
+.doc-inline code {
+	font-family: var(--cuedoc-font-mono);
+	font-size: 0.9em;
 }
 
 .doc .cue-code,
@@ -251,6 +332,25 @@ td {
 
 .toc li {
 	margin: 0.2rem 0;
+}
+
+.pkg-index {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pkg-index li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.85rem;
+	margin: 0.4rem 0;
+}
+
+.pkg-index-summary {
+	color: var(--cuedoc-muted);
+	font-size: 0.9rem;
 }
 
 @media (max-width: 800px) {

@@ -37,6 +37,13 @@ func TestModulesBasic(t *testing.T) {
 	if pkg.Doc == "" {
 		t.Fatal("expected package doc")
 	}
+	if !strings.Contains(pkg.Doc, "extractor tests") {
+		t.Fatalf("package doc: %q", pkg.Doc)
+	}
+	pointFile := findFile(t, pkg.Files, "point.cue")
+	if pointFile.Doc == "" {
+		t.Fatal("expected point.cue file doc")
+	}
 	point := findDef(t, pkg.Definitions, "#Point")
 	if point.Kind != "struct" {
 		t.Fatalf("#Point kind: %s", point.Kind)
@@ -48,14 +55,18 @@ func TestModulesBasic(t *testing.T) {
 	if name.Kind != "string" {
 		t.Fatalf("#Name kind: %s", name.Kind)
 	}
-	if len(pkg.Examples) < 2 {
-		t.Fatalf("examples: %#v", pkg.Examples)
+	if len(pointFile.Examples) < 2 {
+		t.Fatalf("point.cue examples: %#v", pointFile.Examples)
 	}
 	if len(point.Examples) < 1 {
 		t.Fatalf("#Point examples: %#v", point.Examples)
 	}
 	if point.Examples[0].Def != "#Point" {
 		t.Fatalf("#Point example def: %#v", point.Examples[0])
+	}
+	origin := findExample(t, point.Examples, "origin")
+	if !strings.Contains(origin.Doc, "coordinate") {
+		t.Fatalf("#Point origin doc: %q", origin.Doc)
 	}
 }
 
@@ -72,22 +83,27 @@ func TestModulesExamples(t *testing.T) {
 		t.Fatalf("packages: got %d want 4", len(cat.Packages))
 	}
 	schema := findPkg(t, cat.Packages, "salotz.info/cuedoc")
-	if !hasImport(schema.Imports, "example.com/isbn") {
-		t.Fatalf("cuedoc imports: %#v", schema.Imports)
+	if hasImport(schema.Imports, "example.com/isbn") {
+		t.Fatalf("cuedoc must not import example schemas: %#v", schema.Imports)
 	}
 	cuedoc := findDef(t, schema.Definitions, "#Cuedoc")
 	if strings.Contains(cuedoc.Cue, "Named fixtures") || strings.Contains(cuedoc.Cue, "//") {
 		t.Fatalf("#Cuedoc cue should not include comments:\n%s", cuedoc.Cue)
 	}
-	if len(cuedoc.Examples) != 1 || cuedoc.Examples[0].Name != "typical" {
-		t.Fatalf("#Cuedoc examples: %#v", cuedoc.Examples)
-	}
-	for _, want := range []string{"isbn.#ISBN10", "isbn.#ISBN13", "isbn.#ISBN", "0306406152"} {
-		if !strings.Contains(cuedoc.Examples[0].Cue, want) {
-			t.Fatalf("#Cuedoc example cue missing %q:\n%s", want, cuedoc.Examples[0].Cue)
+	typical := findExample(t, cuedoc.Examples, "typical")
+	for _, want := range []string{"#Cuedoc", "files"} {
+		if !strings.Contains(typical.Cue, want) {
+			t.Fatalf("#Cuedoc example cue missing %q:\n%s", want, typical.Cue)
 		}
 	}
 	isbn := findPkg(t, cat.Packages, "example.com/isbn")
+	if !hasImport(isbn.Imports, "salotz.info/cuedoc") {
+		t.Fatalf("isbn imports: %#v", isbn.Imports)
+	}
+	if !strings.Contains(isbn.Doc, "ISBN") {
+		t.Fatalf("isbn package doc: %q", isbn.Doc)
+	}
+	_ = findFile(t, isbn.Files, "isbn.cue")
 	union := findDef(t, isbn.Definitions, "#ISBN")
 	if union.Cue != "#ISBN10 | #ISBN13" {
 		t.Fatalf("#ISBN cue: %q", union.Cue)
@@ -108,8 +124,11 @@ func TestModulesExamples(t *testing.T) {
 	if !hasImport(lib.Imports, "example.com/isbn") {
 		t.Fatalf("library imports: %#v", lib.Imports)
 	}
+	if !hasImport(lib.Imports, "salotz.info/cuedoc") {
+		t.Fatalf("library imports: %#v", lib.Imports)
+	}
 	book := findDef(t, lib.Definitions, "#Book")
-	for _, want := range []string{"[...#Author]", "isbnmod.#ISBN", "#Language"} {
+	for _, want := range []string{"[...#Author]", "isbnmod.#ISBN", "#Language", "publisher"} {
 		if !strings.Contains(book.Cue, want) {
 			t.Fatalf("#Book cue missing %q:\n%s", want, book.Cue)
 		}
@@ -118,7 +137,10 @@ func TestModulesExamples(t *testing.T) {
 	if lang.Cue != "or(#LanguageNames)" {
 		t.Fatalf("#Language cue: %q", lang.Cue)
 	}
-	_ = findPkg(t, cat.Packages, "example.com/library/loan")
+	loan := findPkg(t, cat.Packages, "example.com/library/loan")
+	if !hasImport(loan.Imports, "salotz.info/cuedoc") {
+		t.Fatalf("loan imports: %#v", loan.Imports)
+	}
 }
 
 func TestModulesOverlayDoesNotWriteLocalModule(t *testing.T) {
@@ -150,6 +172,26 @@ func TestModulesOverlayDoesNotWriteLocalModule(t *testing.T) {
 	_ = findPkg(t, cat.Packages, "example.com/core")
 }
 
+func hasModDep(deps []catalog.ModuleDep, path string) bool {
+	for _, dep := range deps {
+		if dep.Path == path || strings.HasPrefix(dep.Path, path+"@") {
+			return true
+		}
+	}
+	return false
+}
+
+func findMod(t *testing.T, mods []catalog.Module, path string) catalog.Module {
+	t.Helper()
+	for _, m := range mods {
+		if m.Path == path {
+			return m
+		}
+	}
+	t.Fatalf("missing module %s", path)
+	return catalog.Module{}
+}
+
 func hasImport(imports []catalog.Import, path string) bool {
 	for _, imp := range imports {
 		if imp.Path == path {
@@ -168,6 +210,28 @@ func findPkg(t *testing.T, pkgs []catalog.Package, path string) catalog.Package 
 	}
 	t.Fatalf("missing package %s", path)
 	return catalog.Package{}
+}
+
+func findFile(t *testing.T, files []catalog.File, path string) catalog.File {
+	t.Helper()
+	for _, f := range files {
+		if f.Path == path {
+			return f
+		}
+	}
+	t.Fatalf("missing file %s in %#v", path, files)
+	return catalog.File{}
+}
+
+func findExample(t *testing.T, examples []catalog.Example, name string) catalog.Example {
+	t.Helper()
+	for _, ex := range examples {
+		if ex.Name == name {
+			return ex
+		}
+	}
+	t.Fatalf("missing example %s in %#v", name, examples)
+	return catalog.Example{}
 }
 
 func findDef(t *testing.T, defs []catalog.Definition, name string) catalog.Definition {

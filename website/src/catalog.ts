@@ -1,4 +1,13 @@
-import { parseCatalog, type Catalog, type Package } from 'cuedoc'
+import {
+	catalogModules,
+	definitionAnchor,
+	fileAnchor,
+	fileSections,
+	parseCatalog,
+	type Catalog,
+	type Module,
+	type Package,
+} from 'cuedoc'
 import catalogJson from '../.generated/catalog.json'
 
 export const GITHUB_REPO = 'https://github.com/salotz/cuedoc'
@@ -12,12 +21,41 @@ export function isProductPackage(pkg: Package | string): boolean {
 	return path === 'salotz.info/cuedoc' || path.startsWith('salotz.info/cuedoc/')
 }
 
+export function isProductModule(mod: Module | string): boolean {
+	const path = typeof mod === 'string' ? mod : mod.path
+	return path === 'salotz.info/cuedoc' || path.startsWith('salotz.info/cuedoc/')
+}
+
 export function productPackages(catalog: Catalog): Package[] {
 	return catalog.packages.filter((pkg) => isProductPackage(pkg))
 }
 
 export function examplePackages(catalog: Catalog): Package[] {
 	return catalog.packages.filter((pkg) => !isProductPackage(pkg))
+}
+
+export function productModules(catalog: Catalog): Module[] {
+	return catalogModules(catalog).filter((mod) => isProductModule(mod))
+}
+
+export function exampleModules(catalog: Catalog): Module[] {
+	return catalogModules(catalog).filter((mod) => !isProductModule(mod))
+}
+
+/** Starlight outline: file headings, then definitions. */
+export function packageHeadings(pkg: Package) {
+	return fileSections(pkg).flatMap((section) => [
+		{
+			depth: 2,
+			slug: fileAnchor(section.path),
+			text: section.path || pkg.name,
+		},
+		...section.definitions.map((def) => ({
+			depth: 3,
+			slug: definitionAnchor(def.name),
+			text: def.name,
+		})),
+	])
 }
 
 /** Astro `base`, always a trailing slash (`/` or `/cuedoc/`). */
@@ -36,20 +74,20 @@ export function withBase(path: string): string {
 	return `${siteRoot()}${rel}`
 }
 
-export function sitePackageHref(importPath: string): string {
+export function sitePackagePath(importPath: string): string {
 	const area = isProductPackage(importPath) ? 'schema' : 'examples'
-	return withBase(`/${area}/${importPath}/`)
+	return `/${area}/${importPath}/`
 }
 
-export const siteNav = [
-	{ href: withBase('/'), label: 'Home' },
-	{ href: withBase('/guide/'), label: 'Guide' },
-	{ href: withBase('/schema/'), label: 'Schema' },
-	{ href: withBase('/examples/'), label: 'Examples' },
-	{ href: GITHUB_REPO, label: 'GitHub' },
-]
+export function sitePackageHref(importPath: string): string {
+	return withBase(sitePackagePath(importPath))
+}
 
-export function docsNav(area: 'schema' | 'examples'): { href: string; label: string }[] {
-	const other = withBase(area === 'schema' ? '/examples/' : '/schema/')
-	return siteNav.filter((link) => link.href !== other)
+export function siteModulePath(modulePath: string): string {
+	const area = isProductModule(modulePath) ? 'schema' : 'examples'
+	return `/${area}/module/${modulePath}/`
+}
+
+export function siteModuleHref(modulePath: string): string {
+	return withBase(siteModulePath(modulePath))
 }

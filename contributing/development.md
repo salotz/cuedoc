@@ -10,10 +10,11 @@ Yerk replica: `yerk://personal/cuedoc/main`.
 
 ## Layout
 
+- `.appinfo/`: RFC 030 application info (`meta.toml`) for the Go CLI
 - `cmd/cuedoc/`: Go CLI
 - `packages/js/`: npm `cuedoc` (catalog types)
 - `packages/astro/`: npm `cuedoc-astro` (Astro UI)
-- `website/`: example documentation site (own `mise.toml`, port 61030)
+- `website/`: example Starlight site (own `mise.toml`, port 61030)
 - `design/`, `contributing/`, `.agents/`
 
 Git/project root is this replica leaf.
@@ -77,7 +78,7 @@ Do not move that job to another workflow file without a pin reset.
 ## JavaScript packages
 
 Not published to the npm registry. Hosts install from git (or
-`file:`). User-facing steps: [docs/how-to/install.md](../docs/how-to/install.md).
+`file:`). User-facing steps: [install](../website/src/content/docs/docs/getting-started/install.mdoc).
 
 `cuedoc-astro` peers on `cuedoc` and Astro 7. This repo’s website
 depends on both via `file:../packages/…`.

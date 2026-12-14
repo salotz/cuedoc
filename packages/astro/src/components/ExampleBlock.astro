@@ -1,6 +1,7 @@
 ---
 import type { Catalog, Example, HrefFor, Package } from 'cuedoc'
 import CueCode from './CueCode.astro'
+import DocText from './DocText.astro'
 
 interface Props {
 	example: Example
@@ -16,6 +17,6 @@ const { example, catalog, pkg, hrefFor } = Astro.props
 	<figcaption>
 		<code>{example.name}</code>
 	</figcaption>
-	{example.doc && <p class="doc">{example.doc}</p>}
+	{example.doc && <DocText text={example.doc} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />}
 	<CueCode code={example.cue} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
 </figure>

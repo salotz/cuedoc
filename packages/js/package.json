@@ -5,6 +5,7 @@
   "type": "module",
   "description": "JSON catalog types and helpers for cuedoc",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
   }
 }

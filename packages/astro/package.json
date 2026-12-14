@@ -6,9 +6,11 @@
   "description": "Astro UI kit for cuedoc catalogs",
   "exports": {
     ".": "./src/index.ts",
+    "./package.json": "./package.json",
     "./theme.css": "./src/styles/theme.css",
     "./layouts/Layout.astro": "./src/layouts/Layout.astro",
     "./views/CatalogHome.astro": "./src/views/CatalogHome.astro",
+    "./views/ModulePage.astro": "./src/views/ModulePage.astro",
     "./views/PackagePage.astro": "./src/views/PackagePage.astro",
     "./components/DefinitionCard.astro": "./src/components/DefinitionCard.astro",
     "./components/ExampleBlock.astro": "./src/components/ExampleBlock.astro",

@@ -1,80 +1,83 @@
 ---
-import LandingLayout from '../layouts/LandingLayout.astro'
-import { GITHUB_REPO, withBase } from '../catalog.ts'
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+import { GITHUB_REPO, siteModuleHref, withBase } from '../catalog.ts'
 ---
 
-<LandingLayout title="cuedoc">
-	<section class="hero">
-		<h1>cuedoc</h1>
-		<p class="lede">
-			Documentation generator for CUE modules.
-		</p>
-		<div class="hero-actions">
-			<a class="btn" href={withBase('/guide/')}>User guide</a>
-			<a class="btn-ghost" href={withBase('/schema/')}><code>cuedoc</code> schema</a>
-			<a class="btn-ghost" href={withBase('/examples/')}>Example schema</a>
-			<a class="btn-ghost" href={GITHUB_REPO}>GitHub</a>
-		</div>
-	</section>
+<StarlightPage
+	frontmatter={{
+		title: 'cuedoc',
+		description: 'Documentation generator for CUE modules.',
+		template: 'splash',
+		hero: {
+			tagline: 'Documentation generator for CUE modules.',
+			actions: [
+				{
+					text: 'Documentation',
+					link: withBase('/docs/'),
+					icon: 'right-arrow',
+					variant: 'primary',
+				},
+				{
+					text: 'cuedoc schema',
+					link: siteModuleHref('salotz.info/cuedoc'),
+					variant: 'secondary',
+				},
+				{
+					text: 'example schema',
+					link: siteModuleHref('example.com/library'),
+					variant: 'secondary',
+				},
+				{
+					text: 'GitHub',
+					link: GITHUB_REPO,
+					variant: 'minimal',
+					icon: 'external',
+				},
+			],
+		},
+	}}
+>
+	<h2>Features</h2>
+	<CardGrid>
+		<Card title="Generate from plain CUE" icon="document">
+			Use AST-bound comments for docstrings.
+		</Card>
+		<Card title="JSON Extracts" icon="seti:json">
+			JSON based intermediate representation extracted with the <code>cuedoc</code> Go
+			executable that directly interacts with the cue library.
+		</Card>
+		<Card title="Javascript Package" icon="seti:javascript">
+			Javascript package for reading CUE extracts.
+		</Card>
+		<Card title="Astro UI Kit" icon="astro">
+			Includes a <code>cuedoc-astro</code> package for a default look and feel for cuedoc
+			sites.
+		</Card>
+		<Card title="Linked Definitions" icon="link">
+			Link definitions to effortlessly browse schemas.
+		</Card>
+		<Card title="Examples" icon="seti:notebook">
+			Affordances for colocating schemas and examples in orginal the source.
+		</Card>
+	</CardGrid>
 
-	<section class="landing-section">
-		<h2>Features</h2>
-		<div class="features">
-			<div class="feature">
-			  <h2>Generate from plain CUE</h2>
-              Use AST-bound comments for docstrings.
-			  <p>
-                
-				</p>
-			</div>
-			<div class="feature">
-				<h2>JSON Extracts</h2>
-			  <p>
-                JSON based intermediate representation extracted with the <code>cuedoc</code> Go executable that directly interacts with the cue library.
-				</p>
-			</div>
-			<div class="feature">
-				<h2>Javascript Package</h2>
-				<p>
-                  Javascript package for reading CUE extracts.
-				</p>
-			</div>
-			<div class="feature">
-				<h2>Astro UI Kit</h2>
-				<p>
-					Includes a <code>cuedoc-astro</code> package for a default look and feel for cuedoc sites.
-				</p>
-			</div>
-			<div class="feature">
-			  <h2>Linked Definitions</h2>
-              Link definitions to effortlessly browse schemas.
-				<p>
-				</p>
-			</div>
-			<div class="feature">
-			  <h2>Examples</h2>
-              Affordances for colocating schemas and examples in orginal the source.
-				<p>
-				</p>
-			</div>
-		</div>
-	</section>
-
-	<section class="landing-section">
-		<h2>Browse some catalogs</h2>
-		<div class="doc-cards">
-			<a class="doc-card" href={withBase('/schema/')}>
-				<h2><code>salotz.info/cuedoc</code></h2>
-				<p>
-					 Authoring schema for <code>cuedoc</code> itself.
-				</p>
-			</a>
-			<a class="doc-card" href={withBase('/examples/')}>
-				<h2><code>salotz.info/isbn</code> and <code>salotz.info/library</code></h2>
-			  <p>
-                    Set of example schemas for a book library. Includes ISBN and library schmeas.
-				</p>
-			</a>
-		</div>
-	</section>
-</LandingLayout>
+	<h2>Browse some catalogs</h2>
+	<CardGrid>
+		<LinkCard
+			title="salotz.info/cuedoc"
+			href={siteModuleHref('salotz.info/cuedoc')}
+			description="Authoring schema for cuedoc itself."
+		/>
+		<LinkCard
+			title="example.com/isbn"
+			href={siteModuleHref('example.com/isbn')}
+			description="ISBN-10 and ISBN-13 identifiers as digit strings."
+		/>
+		<LinkCard
+			title="example.com/library"
+			href={siteModuleHref('example.com/library')}
+			description="Lending-library catalog: books, authors, and circulation."
+		/>
+	</CardGrid>
+</StarlightPage>

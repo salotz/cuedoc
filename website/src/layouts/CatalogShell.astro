@@ -1,0 +1,18 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+
+interface Props {
+	title: string
+	description?: string
+	headings?: { depth: number; slug: string; text: string }[]
+}
+
+const { title, description, headings = [] } = Astro.props
+---
+
+<StarlightPage
+	frontmatter={{ title, description, editUrl: false, pagination: false }}
+	headings={headings}
+>
+	<slot />
+</StarlightPage>

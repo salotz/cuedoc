@@ -42,17 +42,22 @@ func overlayLocalReplaces(moduleRoot string, base *modfile.File, known map[strin
 	}, nil
 }
 
-func parseModuleFile(moduleRoot string) (*modfile.File, error) {
+func loadModuleFile(moduleRoot string) ([]byte, *modfile.File, error) {
 	path := filepath.Join(moduleRoot, "cue.mod", "module.cue")
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("read %s: %w", path, err)
+		return nil, nil, fmt.Errorf("read %s: %w", path, err)
 	}
 	mf, err := modfile.Parse(data, path)
 	if err != nil {
-		return nil, fmt.Errorf("parse %s: %w", path, err)
+		return nil, nil, fmt.Errorf("parse %s: %w", path, err)
 	}
-	return mf, nil
+	return data, mf, nil
+}
+
+func parseModuleFile(moduleRoot string) (*modfile.File, error) {
+	_, mf, err := loadModuleFile(moduleRoot)
+	return mf, err
 }
 
 func absModuleRoot(root string) (string, error) {

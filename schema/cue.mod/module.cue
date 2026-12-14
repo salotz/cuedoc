@@ -2,8 +2,7 @@ module: "salotz.info/cuedoc"
 language: {
 	version: "v0.17.0"
 }
-deps: {
-	"example.com/isbn@v0": {
-		v: "v0.0.1"
-	}
-}
+description: """
+	Authoring schema for cuedoc. Import this module and bind `_cuedoc`.
+	"""
+

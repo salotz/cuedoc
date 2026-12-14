@@ -28,8 +28,7 @@ not a CUE standard. cuedoc should use its own label.
 
 - RFC modules that only have `_examples` are not documented as
   examples until they grow `_cuedoc`.
-- Consumer modules bind `_cuedoc`. `example.com/library` imports
-  this module. `example.com/isbn` does not: the authoring schema
-  imports ISBN for its own fixtures, and a cycle would result if
-  ISBN also imported cuedoc.
+- Consumer modules bind `_cuedoc` and import this module
+  (`example.com/isbn`, `example.com/library`, `loan`). The authoring
+  schema does not import example packages.
 - The project site catalogs this module next to `example.com/isbn`.

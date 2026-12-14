@@ -2,19 +2,31 @@
 
 CUE authoring schema for cuedoc. Import path `salotz.info/cuedoc`.
 
+This module does **not** import example schemas. Example packages
+import it.
+
+Module overview is `description` in `cue.mod/module.cue`.
+
+Constrain `_cuedoc` in `cuedoc.cue`. Schema files unify
+`files.<stem>.examples` into the same field:
+
 ```cue
 import "salotz.info/cuedoc"
-import isbn "example.com/isbn"
 
 _cuedoc: cuedoc.#Cuedoc & {
 	examples: {
-		ten: isbn.#ISBN10 & "0306406152"
+		either: #ISBN & "9780140449136"
 	}
 }
 ```
 
-Docstrings stay `//` comments. This module describes `_cuedoc`. Its
-own fixtures import `example.com/isbn` so examples can be
-`#Def & concrete`.
+```cue
+_cuedoc: files: isbn10: examples: {
+	ten: #ISBN10 & "0306406152"
+}
+```
 
-User-facing authoring notes: [docs/reference/authoring.md](../docs/reference/authoring.md).
+Package overview is the `//` comment on `cuedoc.cue`. Other files’
+package comments are file docs.
+
+User-facing authoring notes: [authoring](../website/src/content/docs/docs/design/authoring.mdoc).

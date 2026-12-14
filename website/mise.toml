@@ -28,6 +28,10 @@ run = "npm run dev -- --host 127.0.0.1 --port 61030"
 description = "Start the example site daemon (pitchfork)"
 run = "pitchfork start -l"
 
+[tasks.restart]
+description = "Restart the example site daemon (pitchfork)"
+run = "pitchfork restart -l"
+
 [tasks.down]
 description = "Stop the example site daemon"
 run = "pitchfork stop -l"

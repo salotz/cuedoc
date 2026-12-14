@@ -1,9 +1,13 @@
 ---
 import {
 	definitionHref,
+	fileAnchor,
+	fileSections,
+	moduleHref as defaultModuleHref,
 	packageHref as defaultHref,
 	type Catalog,
 	type HrefFor,
+	type ModuleHrefFor,
 	type Package as CatalogPackage,
 } from 'cuedoc'
 import DefinitionCard from '../components/DefinitionCard.astro'
@@ -15,46 +19,91 @@ interface Props {
 	catalog: Catalog
 	pkg: CatalogPackage
 	hrefFor?: HrefFor
+	moduleHrefFor?: ModuleHrefFor
 }
 
-const { catalog, pkg, hrefFor = defaultHref } = Astro.props
-const definitions = pkg.definitions ?? []
+const {
+	catalog,
+	pkg,
+	hrefFor = defaultHref,
+	moduleHrefFor = defaultModuleHref,
+} = Astro.props
+const modulePageHref = moduleHrefFor(pkg.module)
 const imports = pkg.imports ?? []
+const sections = fileSections(pkg)
 const attached = new Set(
-	definitions.flatMap((def) => (def.examples ?? []).map((example) => example.name)),
+	(pkg.definitions ?? []).flatMap((def) => (def.examples ?? []).map((example) => example.name)),
 )
-const orphans = (pkg.examples ?? []).filter((example) => !attached.has(example.name))
+const packageOrphans = (pkg.examples ?? []).filter((example) => !attached.has(example.name))
 ---
 
-<p>
-	<code>{pkg.module}</code>
-	· package <code>{pkg.name}</code>
+<p class="pkg-meta">
+	<a class="pkg-meta-link" href={modulePageHref}>
+		<span class="pkg-meta-label">module</span>
+		<code>{pkg.module}</code>
+	</a>
+	<span class="pkg-meta-item">
+		<span class="pkg-meta-label">package</span>
+		<code>{pkg.name}</code>
+	</span>
 </p>
 <h1><code>{pkg.importPath}</code></h1>
 {pkg.doc && <DocText text={pkg.doc} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />}
 <ImportList imports={imports} catalog={catalog} hrefFor={hrefFor} />
 {
-	definitions.length > 0 && (
+	sections.length > 0 && (
 		<nav>
-			<h2>Definitions</h2>
-			<ul class="toc">
-				{definitions.map((def) => (
+			<h2>Contents</h2>
+			<ul class="toc toc-files">
+				{sections.map((section) => (
 					<li>
-						<a href={definitionHref(pkg.importPath, def.name, hrefFor)}>
-							<code>{def.name}</code>
+						<a href={`#${fileAnchor(section.path)}`}>
+							<code>{section.path || pkg.name}</code>
 						</a>
+						{section.definitions.length > 0 && (
+							<ul>
+								{section.definitions.map((def) => (
+									<li>
+										<a href={definitionHref(pkg.importPath, def.name, hrefFor)}>
+											<code>{def.name}</code>
+										</a>
+									</li>
+								))}
+							</ul>
+						)}
 					</li>
 				))}
 			</ul>
 		</nav>
 	)
 }
-{definitions.map((def) => <DefinitionCard def={def} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />)}
 {
-	orphans.length > 0 && (
+	sections.map((section) => {
+		const fileOrphans = (section.examples ?? []).filter((example) => !attached.has(example.name))
+		return (
+			<section class="file-section" id={fileAnchor(section.path)}>
+				<h2>
+					<code>{section.path || pkg.name}</code>
+				</h2>
+				{section.doc && (
+					<DocText text={section.doc} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
+				)}
+				{section.definitions.map((def) => (
+					<DefinitionCard def={def} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
+				))}
+				{fileOrphans.length > 0 &&
+					fileOrphans.map((example) => (
+						<ExampleBlock example={example} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
+					))}
+			</section>
+		)
+	})
+}
+{
+	packageOrphans.length > 0 && (
 		<section>
-			<h2>Examples</h2>
-			{orphans.map((example) => (
+			<h2>Package examples</h2>
+			{packageOrphans.map((example) => (
 				<ExampleBlock example={example} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
 			))}
 		</section>

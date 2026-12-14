@@ -1,0 +1,42 @@
+---
+import { moduleByPath } from 'cuedoc'
+import ModulePage from 'cuedoc-astro/views/ModulePage.astro'
+import CatalogShell from '../../../layouts/CatalogShell.astro'
+import {
+	loadSiteCatalog,
+	productModules,
+	siteModuleHref,
+	sitePackageHref,
+} from '../../../catalog.ts'
+
+export function getStaticPaths() {
+	const catalog = loadSiteCatalog()
+	return productModules(catalog).map((mod) => ({
+		params: { mod: mod.path },
+	}))
+}
+
+const catalog = loadSiteCatalog()
+const modulePath = Astro.params.mod
+if (!modulePath) {
+	throw new Error('missing module param')
+}
+const mod = moduleByPath(catalog, modulePath)
+if (!mod) {
+	throw new Error(`unknown module ${modulePath}`)
+}
+---
+
+<CatalogShell
+	title={mod.path}
+	description={mod.description?.split('\n')[0]}
+>
+	<div class="cuedoc-catalog">
+		<ModulePage
+			catalog={catalog}
+			mod={mod}
+			hrefFor={sitePackageHref}
+			moduleHrefFor={siteModuleHref}
+		/>
+	</div>
+</CatalogShell>

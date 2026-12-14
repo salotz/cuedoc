@@ -4,8 +4,9 @@ Catalog types and helpers for `cuedoc/v1alpha1` JSON.
 No UI. No Astro.
 
 Installed from **git**, not the npm registry.
-See [install](../../docs/how-to/install.md) and
-[JavaScript reference](../../docs/reference/javascript.md).
+See [install](../../website/src/content/docs/docs/getting-started/install.mdoc) and
+[JavaScript reference](../../website/src/content/docs/docs/reference/javascript.mdoc)
+and [Astro](../../website/src/content/docs/docs/reference/astro.mdoc).
 
 ```ts
 import { parseCatalog, packageHref } from 'cuedoc'

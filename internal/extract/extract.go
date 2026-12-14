@@ -20,6 +20,11 @@ import (
 	"github.com/salotz/cuedoc/internal/catalog"
 )
 
+// cuedocMetaFile is the conventional package-meta file. Its package
+// comment is Package.Doc. Schema files keep their own comments.
+// CUE does not load `_*.cue`, so this cannot be `_cuedoc.cue`.
+const cuedocMetaFile = "cuedoc.cue"
+
 // Modules extracts every package under the given CUE module roots.
 //
 // When several roots depend on each other, replaces are applied as an
@@ -32,22 +37,25 @@ func Modules(roots []string) (*catalog.Catalog, error) {
 	absRoots := make([]string, 0, len(roots))
 	known := make(map[string]string, len(roots))
 	files := make(map[string]*modfile.File, len(roots))
+	modBytes := make(map[string][]byte, len(roots))
 	for _, root := range roots {
 		abs, err := absModuleRoot(root)
 		if err != nil {
 			return nil, err
 		}
-		mf, err := parseModuleFile(abs)
+		data, mf, err := loadModuleFile(abs)
 		if err != nil {
 			return nil, err
 		}
 		absRoots = append(absRoots, abs)
 		known[mf.ModuleRootPath()] = abs
 		files[abs] = mf
+		modBytes[abs] = data
 	}
 
 	ctx := cuecontext.New()
 	byImport := map[string]catalog.Package{}
+	mods := make([]catalog.Module, 0, len(absRoots))
 	for _, abs := range absRoots {
 		overlay, err := overlayLocalReplaces(abs, files[abs], known)
 		if err != nil {
@@ -60,20 +68,73 @@ func Modules(roots []string) (*catalog.Catalog, error) {
 		for _, pkg := range pkgs {
 			byImport[pkg.ImportPath] = pkg
 		}
+		mods = append(mods, catalogModule(ctx, files[abs], modBytes[abs]))
 	}
 
 	out := &catalog.Catalog{
 		APIVersion: catalog.APIVersion,
 		Kind:       catalog.Kind,
+		Modules:    mods,
 		Packages:   make([]catalog.Package, 0, len(byImport)),
 	}
 	for _, pkg := range byImport {
 		out.Packages = append(out.Packages, pkg)
 	}
+	sort.Slice(out.Modules, func(i, j int) bool {
+		return out.Modules[i].Path < out.Modules[j].Path
+	})
 	sort.Slice(out.Packages, func(i, j int) bool {
 		return out.Packages[i].ImportPath < out.Packages[j].ImportPath
 	})
 	return out, nil
+}
+
+func catalogModule(ctx *cue.Context, mf *modfile.File, data []byte) catalog.Module {
+	mod := catalog.Module{
+		Path:        mf.ModuleRootPath(),
+		Description: moduleDescription(ctx, data),
+	}
+	if mf.Language != nil {
+		mod.LanguageVersion = mf.Language.Version
+	}
+	if mf.Source != nil {
+		mod.SourceKind = mf.Source.Kind
+	}
+	for path, dep := range mf.Deps {
+		if dep == nil {
+			continue
+		}
+		mod.Deps = append(mod.Deps, catalog.ModuleDep{
+			Path:    path,
+			Version: dep.Version,
+		})
+	}
+	sort.Slice(mod.Deps, func(i, j int) bool {
+		return mod.Deps[i].Path < mod.Deps[j].Path
+	})
+	return mod
+}
+
+// moduleDescription reads cue.mod/module.cue `description`.
+// The CUE schema allows the field; cuelang.org/go's File type
+// does not, so modfile.Parse drops it.
+func moduleDescription(ctx *cue.Context, data []byte) string {
+	if ctx == nil || len(data) == 0 {
+		return ""
+	}
+	v := ctx.CompileBytes(data)
+	if v.Err() != nil {
+		return ""
+	}
+	d := v.LookupPath(cue.ParsePath("description"))
+	if !d.Exists() {
+		return ""
+	}
+	s, err := d.String()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(s)
 }
 
 func loadModule(ctx *cue.Context, moduleRoot string, overlay map[string]load.Source) ([]catalog.Package, error) {
@@ -127,22 +188,28 @@ func packageFromInstance(ctx *cue.Context, moduleRoot string, inst *build.Instan
 		Name:       inst.PkgName,
 		Dir:        rel,
 		Doc:        packageDoc(inst),
+		Files:      schemaFiles(inst),
 		Imports:    packageImports(inst),
 	}
 	iter, err := val.Fields(cue.Definitions(true), cue.Hidden(true), cue.Optional(true), cue.Docs(true))
 	if err != nil {
 		return pkg, fmt.Errorf("%s: fields: %w", inst.ImportPath, err)
 	}
+	var cuedocField cue.Value
 	for iter.Next() {
 		sel := iter.Selector()
 		field := iter.Value()
 		name := selectorName(sel)
 		switch {
 		case sel.Type().IsHidden() && name == "_cuedoc":
-			pkg.Examples = examplesFromCuedoc(field)
+			cuedocField = field
 		case sel.IsDefinition():
-			pkg.Definitions = append(pkg.Definitions, definitionFrom(sel, field))
+			pkg.Definitions = append(pkg.Definitions, definitionFrom(sel, field, inst.Dir))
 		}
+	}
+	if cuedocField.Exists() {
+		pkg.Examples = examplesFromCuedoc(cuedocField)
+		attachFileExamples(&pkg, fileExamplesByStem(cuedocField))
 	}
 	sort.Slice(pkg.Definitions, func(i, j int) bool {
 		return pkg.Definitions[i].Name < pkg.Definitions[j].Name
@@ -150,16 +217,20 @@ func packageFromInstance(ctx *cue.Context, moduleRoot string, inst *build.Instan
 	sort.Slice(pkg.Examples, func(i, j int) bool {
 		return pkg.Examples[i].Name < pkg.Examples[j].Name
 	})
+	sort.Slice(pkg.Files, func(i, j int) bool {
+		return pkg.Files[i].Path < pkg.Files[j].Path
+	})
 	attachExamples(&pkg)
 	return pkg, nil
 }
 
-func definitionFrom(sel cue.Selector, v cue.Value) catalog.Definition {
+func definitionFrom(sel cue.Selector, v cue.Value, instDir string) catalog.Definition {
 	def := catalog.Definition{
 		Name: selectorName(sel),
 		Doc:  commentText(v.Doc()),
 		Kind: kindName(v),
 		Cue:  cueSrc(v),
+		File: valueRelFile(instDir, v),
 	}
 	if !strings.HasPrefix(def.Name, "#") {
 		def.Name = "#" + def.Name
@@ -196,6 +267,52 @@ func examplesFromCuedoc(v cue.Value) []catalog.Example {
 		return nil
 	}
 	return examplesFrom(ex)
+}
+
+func fileExamplesByStem(v cue.Value) map[string][]catalog.Example {
+	files := v.LookupPath(cue.ParsePath("files"))
+	if !files.Exists() {
+		return nil
+	}
+	iter, err := files.Fields(cue.Optional(true), cue.Docs(true))
+	if err != nil {
+		return nil
+	}
+	out := map[string][]catalog.Example{}
+	for iter.Next() {
+		stem := selectorName(iter.Selector())
+		ex := iter.Value().LookupPath(cue.ParsePath("examples"))
+		if !ex.Exists() {
+			continue
+		}
+		out[stem] = examplesFrom(ex)
+	}
+	return out
+}
+
+func attachFileExamples(pkg *catalog.Package, byStem map[string][]catalog.Example) {
+	if len(byStem) == 0 {
+		return
+	}
+	used := map[string]bool{}
+	for i := range pkg.Files {
+		stem := strings.TrimSuffix(filepath.Base(pkg.Files[i].Path), ".cue")
+		ex, ok := byStem[stem]
+		if !ok {
+			continue
+		}
+		pkg.Files[i].Examples = ex
+		used[stem] = true
+	}
+	for stem, ex := range byStem {
+		if used[stem] {
+			continue
+		}
+		pkg.Files = append(pkg.Files, catalog.File{
+			Path:     stem + ".cue",
+			Examples: ex,
+		})
+	}
 }
 
 func examplesFrom(v cue.Value) []catalog.Example {
@@ -255,21 +372,25 @@ func refDefName(v cue.Value) string {
 }
 
 func attachExamples(pkg *catalog.Package) {
-	if len(pkg.Examples) == 0 {
-		return
-	}
 	byName := make(map[string]int, len(pkg.Definitions))
 	for i, def := range pkg.Definitions {
 		byName[def.Name] = i
 	}
-	for i := range pkg.Examples {
-		def := exampleDefName(pkg.Examples[i].Cue)
-		pkg.Examples[i].Def = def
-		j, ok := byName[def]
-		if !ok {
-			continue
+	bind := func(examples []catalog.Example) []catalog.Example {
+		for i := range examples {
+			def := exampleDefName(examples[i].Cue)
+			examples[i].Def = def
+			j, ok := byName[def]
+			if !ok {
+				continue
+			}
+			pkg.Definitions[j].Examples = append(pkg.Definitions[j].Examples, examples[i])
 		}
-		pkg.Definitions[j].Examples = append(pkg.Definitions[j].Examples, pkg.Examples[i])
+		return examples
+	}
+	pkg.Examples = bind(pkg.Examples)
+	for i := range pkg.Files {
+		pkg.Files[i].Examples = bind(pkg.Files[i].Examples)
 	}
 }
 
@@ -311,6 +432,33 @@ func isIdentCont(c byte) bool {
 }
 
 func packageDoc(inst *build.Instance) string {
+	for _, f := range inst.Files {
+		if filepath.Base(f.Filename) == cuedocMetaFile {
+			return fileCommentDoc(f)
+		}
+	}
+	return ""
+}
+
+func schemaFiles(inst *build.Instance) []catalog.File {
+	var out []catalog.File
+	for _, f := range inst.Files {
+		if filepath.Base(f.Filename) == cuedocMetaFile {
+			continue
+		}
+		path := astFilePath(inst.Dir, f)
+		if path == "" {
+			continue
+		}
+		out = append(out, catalog.File{
+			Path: path,
+			Doc:  fileCommentDoc(f),
+		})
+	}
+	return out
+}
+
+func fileCommentDoc(f *ast.File) string {
 	var parts []string
 	seen := map[string]bool{}
 	add := func(s string) {
@@ -321,21 +469,43 @@ func packageDoc(inst *build.Instance) string {
 		seen[s] = true
 		parts = append(parts, s)
 	}
-	for _, f := range inst.Files {
-		for _, cg := range f.Comments() {
-			if cg.Doc {
-				add(cg.Text())
-			}
-		}
-		for _, d := range f.Preamble() {
-			pkg, ok := d.(*ast.Package)
-			if !ok {
-				continue
-			}
-			add(commentText(ast.Comments(pkg)))
+	for _, cg := range f.Comments() {
+		if cg.Doc {
+			add(cg.Text())
 		}
 	}
+	for _, d := range f.Preamble() {
+		pkg, ok := d.(*ast.Package)
+		if !ok {
+			continue
+		}
+		add(commentText(ast.Comments(pkg)))
+	}
 	return strings.Join(parts, "\n\n")
+}
+
+func astFilePath(instDir string, f *ast.File) string {
+	return relCuePath(instDir, f.Filename)
+}
+
+func valueRelFile(instDir string, v cue.Value) string {
+	n := v.Source()
+	if n == nil {
+		return ""
+	}
+	return relCuePath(instDir, n.Pos().Filename())
+}
+
+func relCuePath(instDir, filename string) string {
+	if filename == "" || filename == "-" {
+		return ""
+	}
+	if instDir != "" {
+		if rel, err := filepath.Rel(instDir, filename); err == nil && !strings.HasPrefix(rel, "..") {
+			return filepath.ToSlash(rel)
+		}
+	}
+	return filepath.ToSlash(filepath.Base(filename))
 }
 
 func packageImports(inst *build.Instance) []catalog.Import {

@@ -10,7 +10,23 @@ const (
 type Catalog struct {
 	APIVersion string    `json:"apiVersion"`
 	Kind       string    `json:"kind"`
+	Modules    []Module  `json:"modules,omitempty"`
 	Packages   []Package `json:"packages"`
+}
+
+// Module is one CUE module (cue.mod/module.cue).
+type Module struct {
+	Path            string      `json:"path"`
+	Description     string      `json:"description,omitempty"`
+	LanguageVersion string      `json:"languageVersion,omitempty"`
+	SourceKind      string      `json:"sourceKind,omitempty"`
+	Deps            []ModuleDep `json:"deps,omitempty"`
+}
+
+// ModuleDep is one deps entry from module.cue.
+type ModuleDep struct {
+	Path    string `json:"path"`
+	Version string `json:"version,omitempty"`
 }
 
 // Package is one CUE package (the import unit).
@@ -20,9 +36,17 @@ type Package struct {
 	Name        string       `json:"name"`
 	Dir         string       `json:"dir,omitempty"`
 	Doc         string       `json:"doc,omitempty"`
+	Files       []File       `json:"files,omitempty"`
 	Imports     []Import     `json:"imports,omitempty"`
 	Definitions []Definition `json:"definitions,omitempty"`
 	Examples    []Example    `json:"examples,omitempty"`
+}
+
+// File is one .cue source in the package, excluding _cuedoc.cue.
+type File struct {
+	Path     string    `json:"path"`
+	Doc      string    `json:"doc,omitempty"`
+	Examples []Example `json:"examples,omitempty"`
 }
 
 // Import is a package-level CUE import.
@@ -37,6 +61,7 @@ type Definition struct {
 	Doc      string    `json:"doc,omitempty"`
 	Kind     string    `json:"kind"`
 	Cue      string    `json:"cue"`
+	File     string    `json:"file,omitempty"`
 	Fields   []Field   `json:"fields,omitempty"`
 	Examples []Example `json:"examples,omitempty"`
 }
@@ -51,7 +76,8 @@ type Field struct {
 	Cue        string `json:"cue,omitempty"`
 }
 
-// Example is one named fixture under `_cuedoc.examples`.
+// Example is one named fixture under `_cuedoc.examples` or
+// `_cuedoc.files.<file>.examples`.
 type Example struct {
 	Name string `json:"name"`
 	Doc  string `json:"doc,omitempty"`

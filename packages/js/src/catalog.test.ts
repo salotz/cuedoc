@@ -4,11 +4,21 @@ import { test } from 'node:test'
 import {
 	API_VERSION,
 	KIND_CATALOG,
+	catalogModules,
 	compactCueType,
+	splitCueConstraints,
+	docSummary,
+	fileAnchor,
+	fileSections,
 	fieldLeafKind,
 	fieldMapKind,
 	findDefinitionRefs,
 	linkifyCueParts,
+	moduleHref,
+	modulePathBare,
+	packageAnchor,
+	packageRelPath,
+	packagesInModule,
 	resolveDefinitionRef,
 	splitDocBlocks,
 	type Catalog,
@@ -44,6 +54,55 @@ const catalog: Catalog = {
 	kind: KIND_CATALOG,
 	packages: [isbn, library],
 }
+
+test('catalogModules uses listed modules or derives from packages', () => {
+	assert.deepEqual(
+		catalogModules(catalog).map((m) => m.path),
+		['example.com/isbn', 'example.com/library'],
+	)
+	const withMods: Catalog = {
+		...catalog,
+		modules: [{ path: 'example.com/library', description: 'Books and loans.' }],
+	}
+	assert.equal(catalogModules(withMods)[0]?.description, 'Books and loans.')
+	assert.equal(packagesInModule(catalog, 'example.com/library').length, 1)
+	assert.equal(moduleHref('example.com/library'), '/modules/example.com/library/')
+	assert.equal(modulePathBare('salotz.info/cuedoc@v0'), 'salotz.info/cuedoc')
+	assert.equal(packageAnchor('example.com/library/loan'), 'pkg-example-com-library-loan')
+	assert.equal(
+		packageRelPath({
+			importPath: 'example.com/library/loan',
+			module: 'example.com/library',
+			name: 'loan',
+		}),
+		'loan',
+	)
+	assert.equal(packageRelPath(isbn), 'isbn')
+	assert.equal(
+		docSummary('Definition of ISBN numbers.\n\nDigit strings only.'),
+		'Definition of ISBN numbers.',
+	)
+	assert.equal(docSummary('  \n  First line.\nMore.'), 'First line.')
+	assert.equal(docSummary(''), '')
+})
+
+test('fileSections groups definitions under catalog files', () => {
+	const pkg: Package = {
+		importPath: 'example.com/isbn',
+		module: 'example.com/isbn',
+		name: 'isbn',
+		files: [{ path: 'isbn10.cue', doc: 'Ten-digit ISBN identifiers.' }],
+		definitions: [
+			{ name: '#ISBN10', kind: 'string', cue: '', file: 'isbn10.cue' },
+			{ name: '#ISBN', kind: 'string', cue: '', file: 'isbn.cue' },
+		],
+	}
+	const sections = fileSections(pkg)
+	assert.equal(sections[0]?.path, 'isbn10.cue')
+	assert.equal(sections[0]?.definitions[0]?.name, '#ISBN10')
+	assert.equal(sections[1]?.path, 'isbn.cue')
+	assert.equal(fileAnchor('isbn10.cue'), 'file-isbn10-cue')
+})
 
 test('finds local and qualified definition names', () => {
 	const refs = findDefinitionRefs('#ISBN10 | #ISBN13')
@@ -88,6 +147,24 @@ test('fieldLeafKind only for scalar definition aliases', () => {
 	assert.equal(fieldLeafKind({ name: 'title', kind: 'string', cue: 'string' }), undefined)
 	assert.equal(fieldLeafKind({ name: 'pages', kind: 'int', cue: 'int & >0' }), undefined)
 	assert.equal(fieldLeafKind({ name: 'book', kind: 'struct', cue: 'lib.#Book' }), undefined)
+})
+
+test('splitCueConstraints pulls bounds off a conjunction', () => {
+	assert.deepEqual(splitCueConstraints('int & >=1000 & <=2100'), {
+		type: 'int',
+		constraints: '>=1000 & <=2100',
+	})
+	assert.deepEqual(splitCueConstraints('int & >0'), { type: 'int', constraints: '>0' })
+	assert.deepEqual(splitCueConstraints('string & =~"^[a-z0-9-]+$"'), {
+		type: 'string',
+		constraints: '=~"^[a-z0-9-]+$"',
+	})
+	assert.deepEqual(splitCueConstraints('isbnmod.#ISBN'), { type: 'isbnmod.#ISBN' })
+	assert.deepEqual(splitCueConstraints('#ISBN10 & "0306406152"'), { type: '#ISBN10 & "0306406152"' })
+	assert.deepEqual(splitCueConstraints('(int | float) & >0'), {
+		type: '(int | float)',
+		constraints: '>0',
+	})
 })
 
 test('compactCueType folds pattern-only maps', () => {
