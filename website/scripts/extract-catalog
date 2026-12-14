@@ -1,6 +1,6 @@
 #!/bin/sh
-# Refresh website/.generated/catalog.json from the example CUE modules.
+# Refresh website/.generated/catalog.json from the schema and example modules.
 set -eu
 cd "$(dirname "$0")/../.."
 mkdir -p website/.generated
-mise exec -- go run ./cmd/cuedoc -o website/.generated/catalog.json ./examples/isbn ./examples/library
+mise exec -- go run ./cmd/cuedoc -o website/.generated/catalog.json ./schema ./examples/isbn ./examples/library

@@ -138,8 +138,8 @@ func packageFromInstance(ctx *cue.Context, moduleRoot string, inst *build.Instan
 		field := iter.Value()
 		name := selectorName(sel)
 		switch {
-		case sel.Type().IsHidden() && name == "_examples":
-			pkg.Examples = examplesFrom(field)
+		case sel.Type().IsHidden() && name == "_cuedoc":
+			pkg.Examples = examplesFromCuedoc(field)
 		case sel.IsDefinition():
 			pkg.Definitions = append(pkg.Definitions, definitionFrom(sel, field))
 		}
@@ -150,6 +150,7 @@ func packageFromInstance(ctx *cue.Context, moduleRoot string, inst *build.Instan
 	sort.Slice(pkg.Examples, func(i, j int) bool {
 		return pkg.Examples[i].Name < pkg.Examples[j].Name
 	})
+	attachExamples(&pkg)
 	return pkg, nil
 }
 
@@ -189,6 +190,14 @@ func definitionFrom(sel cue.Selector, v cue.Value) catalog.Definition {
 	return def
 }
 
+func examplesFromCuedoc(v cue.Value) []catalog.Example {
+	ex := v.LookupPath(cue.ParsePath("examples"))
+	if !ex.Exists() {
+		return nil
+	}
+	return examplesFrom(ex)
+}
+
 func examplesFrom(v cue.Value) []catalog.Example {
 	iter, err := v.Fields(cue.Optional(true), cue.Docs(true))
 	if err != nil {
@@ -198,13 +207,107 @@ func examplesFrom(v cue.Value) []catalog.Example {
 	for iter.Next() {
 		sel := iter.Selector()
 		ev := iter.Value()
+		src := cueSrc(ev)
+		def := exampleDefFromValue(ev)
+		if def != "" && !strings.Contains(src, def) {
+			src = def + " & " + src
+		}
 		out = append(out, catalog.Example{
 			Name: selectorName(sel),
 			Doc:  commentText(ev.Doc()),
-			Cue:  cueSrc(ev),
+			Cue:  src,
+			Def:  def,
 		})
 	}
 	return out
+}
+
+func exampleDefFromValue(v cue.Value) string {
+	if name := refDefName(v); name != "" {
+		return name
+	}
+	op, vals := v.Expr()
+	if op == cue.AndOp {
+		for _, c := range vals {
+			if name := exampleDefFromValue(c); name != "" {
+				return name
+			}
+		}
+	}
+	return exampleDefName(cueSrc(v))
+}
+
+func refDefName(v cue.Value) string {
+	_, path := v.ReferencePath()
+	sels := path.Selectors()
+	for i := len(sels) - 1; i >= 0; i-- {
+		sel := sels[i]
+		if !sel.IsDefinition() {
+			continue
+		}
+		name := selectorName(sel)
+		if !strings.HasPrefix(name, "#") {
+			name = "#" + name
+		}
+		return name
+	}
+	return ""
+}
+
+func attachExamples(pkg *catalog.Package) {
+	if len(pkg.Examples) == 0 {
+		return
+	}
+	byName := make(map[string]int, len(pkg.Definitions))
+	for i, def := range pkg.Definitions {
+		byName[def.Name] = i
+	}
+	for i := range pkg.Examples {
+		def := exampleDefName(pkg.Examples[i].Cue)
+		pkg.Examples[i].Def = def
+		j, ok := byName[def]
+		if !ok {
+			continue
+		}
+		pkg.Definitions[j].Examples = append(pkg.Definitions[j].Examples, pkg.Examples[i])
+	}
+}
+
+func exampleDefName(src string) string {
+	inStr := false
+	for i := 0; i < len(src); i++ {
+		c := src[i]
+		if inStr {
+			if c == '\\' {
+				i++
+				continue
+			}
+			if c == '"' {
+				inStr = false
+			}
+			continue
+		}
+		if c == '"' {
+			inStr = true
+			continue
+		}
+		if c == '#' && i+1 < len(src) && isIdentStart(src[i+1]) {
+			j := i + 2
+			for j < len(src) && isIdentCont(src[j]) {
+				j++
+			}
+			return src[i:j]
+		}
+	}
+	return ""
+}
+
+func isIdentStart(c byte) bool {
+	return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z'
+}
+
+func isIdentCont(c byte) bool {
+	return isIdentStart(c) || c >= '0' && c <= '9' || c == '_'
 }
 
 func packageDoc(inst *build.Instance) string {
@@ -274,12 +377,112 @@ func commentText(groups []*ast.CommentGroup) string {
 }
 
 func cueSrc(v cue.Value) string {
-	n := v.Syntax(cue.Optional(true), cue.Definitions(true))
+	if n := sourceExpr(v); n != nil {
+		if s := printDocSyntax(v, n); s != "" {
+			return s
+		}
+	}
+	n := v.Syntax(cue.Raw(), cue.Optional(true), cue.Definitions(true))
+	if s := printDocSyntax(v, n); s != "" {
+		return s
+	}
+	return strings.TrimSpace(fmt.Sprint(v))
+}
+
+// sourceExpr is the expression as written, without the field label.
+func sourceExpr(v cue.Value) ast.Expr {
+	switch n := v.Source().(type) {
+	case *ast.Field:
+		return n.Value
+	case ast.Expr:
+		return n
+	default:
+		return nil
+	}
+}
+
+// printDocSyntax keeps references to other definitions (#ISBN10 | #ISBN13)
+// and only evaluates hidden helpers (_isbn10) on leaf constraints.
+func printDocSyntax(v cue.Value, n ast.Node) string {
+	if shouldExpandHidden(v, n) {
+		n = v.Syntax(cue.Final())
+	}
+	return formatNode(n)
+}
+
+func shouldExpandHidden(v cue.Value, n ast.Node) bool {
+	if n == nil {
+		return false
+	}
+	if v.IncompleteKind() == cue.StructKind {
+		return false
+	}
+	return hasHiddenOrInterp(n) && !hasDefinitionRef(n)
+}
+
+func hasDefinitionRef(n ast.Node) bool {
+	found := false
+	ast.Walk(n, func(n ast.Node) bool {
+		id, ok := n.(*ast.Ident)
+		if ok && strings.HasPrefix(id.Name, "#") {
+			found = true
+			return false
+		}
+		return !found
+	}, nil)
+	return found
+}
+
+func hasHiddenOrInterp(n ast.Node) bool {
+	found := false
+	ast.Walk(n, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.Interpolation:
+			found = true
+			return false
+		case *ast.Ident:
+			if strings.HasPrefix(x.Name, "_") && x.Name != "_" {
+				found = true
+				return false
+			}
+		}
+		return !found
+	}, nil)
+	return found
+}
+
+func formatNode(n ast.Node) string {
+	if n == nil {
+		return ""
+	}
+	type held struct {
+		n  ast.Node
+		cg []*ast.CommentGroup
+	}
+	var saved []held
+	ast.Walk(n, func(n ast.Node) bool {
+		cg := ast.Comments(n)
+		if len(cg) == 0 {
+			return true
+		}
+		saved = append(saved, held{n, cg})
+		ast.SetComments(n, nil)
+		return true
+	}, nil)
+	defer func() {
+		for i := len(saved) - 1; i >= 0; i-- {
+			ast.SetComments(saved[i].n, saved[i].cg)
+		}
+	}()
 	b, err := format.Node(n)
 	if err != nil {
-		return strings.TrimSpace(fmt.Sprint(v))
+		return ""
 	}
-	return strings.TrimSpace(string(b))
+	s := strings.TrimSpace(string(b))
+	if strings.HasPrefix(s, "_|_") {
+		return ""
+	}
+	return s
 }
 
 func bareModulePath(p string) string {

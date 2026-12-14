@@ -1,13 +1,20 @@
-# Example site
+# Project site
 
-Astro documentation site that dogfoods cuedoc.
+Astro documentation site for cuedoc: landing page plus two catalogs.
 
 Port **61030**. Pitchfork namespace `personal.cuedoc.main`.
 
 See [contributing/development.md](./contributing/development.md).
 
-Catalog JSON is generated from [`../examples/`](../examples/) by the
-parent extractor. Schema sources are not copied into `src/`.
+| Path | What |
+|------|------|
+| `/` | Project landing |
+| `/schema/` | Authoring schema (`salotz.info/cuedoc`), maroon theme |
+| `/examples/` | Dogfood packages (`example.com/…`), slate theme |
 
-UI comes from `cuedoc-astro`. Colors: [`src/theme.css`](src/theme.css)
-(`--cuedoc-accent` and other `--cuedoc-*` tokens).
+Catalog JSON is generated from [`../schema/`](../schema/) and
+[`../examples/`](../examples/) by the parent extractor. Schema sources
+are not copied into `src/`.
+
+UI comes from `cuedoc-astro`. Docs themes: [`src/theme.css`](src/theme.css).
+Landing: [`src/styles/landing.css`](src/styles/landing.css).

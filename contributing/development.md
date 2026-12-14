@@ -37,7 +37,7 @@ mise run extract   # website/.generated/catalog.json
 mise run test
 ```
 
-The example site is nested. Run its tasks from `website/`.
+The project site is nested. Run its tasks from `website/`.
 Do not start its Pitchfork daemon unless asked; verify with
 `mise run build` there once the site exists.
 

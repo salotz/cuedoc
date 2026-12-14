@@ -1,12 +1,13 @@
 ---
-import { packageHref, type Catalog, type Import } from 'cuedoc'
+import { packageHref as defaultHref, type Catalog, type HrefFor, type Import } from 'cuedoc'
 
 interface Props {
 	imports: Import[]
 	catalog: Catalog
+	hrefFor?: HrefFor
 }
 
-const { imports, catalog } = Astro.props
+const { imports, catalog, hrefFor = defaultHref } = Astro.props
 const known = new Set(catalog.packages.map((pkg) => pkg.importPath))
 ---
 
@@ -18,7 +19,7 @@ const known = new Set(catalog.packages.map((pkg) => pkg.importPath))
 				{imports.map((imp) => (
 					<li>
 						{known.has(imp.path) ? (
-							<a href={packageHref(imp.path)}>
+							<a href={hrefFor(imp.path)}>
 								<code>{imp.path}</code>
 							</a>
 						) : (

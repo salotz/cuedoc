@@ -13,7 +13,8 @@ CUE module roots
   packages/astro   cuedoc-astro   Astro layout, views, theme
         │
         ▼
-  website/     thin Astro host (routes, catalog JSON, color overrides)
+  schema/      salotz.info/cuedoc   #Cuedoc authoring schema
+  website/     thin Astro host (landing, catalog JSON, color overrides)
 ```
 
 The extractor is the factorable core. Sites do not parse CUE.
@@ -25,5 +26,5 @@ Local module dependencies that are also extract roots are bound with an
 **in-memory** `cue.mod/local-module.cue` overlay. The extractor does not
 write that file.
 
-The example site reads `website/.generated/catalog.json`. It does not copy
-schema sources into `src/`.
+The site reads `website/.generated/catalog.json` from `schema/` plus
+`examples/`. It does not copy schema sources into `src/`.

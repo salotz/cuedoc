@@ -1,11 +1,15 @@
 ---
-import type { Example } from 'cuedoc'
+import type { Catalog, Example, HrefFor, Package } from 'cuedoc'
+import CueCode from './CueCode.astro'
 
 interface Props {
 	example: Example
+	catalog: Catalog
+	pkg: Package
+	hrefFor?: HrefFor
 }
 
-const { example } = Astro.props
+const { example, catalog, pkg, hrefFor } = Astro.props
 ---
 
 <figure class="example">
@@ -13,5 +17,5 @@ const { example } = Astro.props
 		<code>{example.name}</code>
 	</figcaption>
 	{example.doc && <p class="doc">{example.doc}</p>}
-	<pre><code>{example.cue}</code></pre>
+	<CueCode code={example.cue} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
 </figure>

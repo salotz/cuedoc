@@ -2,6 +2,7 @@
 package loan
 
 import (
+	"salotz.info/cuedoc"
 	isbnmod "example.com/isbn"
 	lib "example.com/library"
 )
@@ -30,11 +31,13 @@ import (
 	book?:  lib.#Book
 }
 
-_examples: {
-	open: #Loan & {
-		patron: "ada-lovelace"
-		isbn:   "9780441172719"
-		out:    "2026-01-03"
-		due:    "2026-01-24"
+_cuedoc: cuedoc.#Cuedoc & {
+	examples: {
+		open: #Loan & {
+			patron: "ada-lovelace"
+			isbn:   "9780441172719"
+			out:    "2026-01-03"
+			due:    "2026-01-24"
+		}
 	}
 }

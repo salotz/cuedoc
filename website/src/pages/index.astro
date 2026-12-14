@@ -1,20 +1,79 @@
 ---
-import Layout from 'cuedoc-astro/layouts/Layout.astro'
-import CatalogHome from 'cuedoc-astro/views/CatalogHome.astro'
-import '../theme.css'
-import { loadSiteCatalog } from '../catalog.ts'
-
-const catalog = loadSiteCatalog()
+import LandingLayout from '../layouts/LandingLayout.astro'
+import { GITHUB_REPO } from '../catalog.ts'
 ---
 
-<Layout
-	title="cuedoc example"
-	packages={catalog.packages}
-	heading="Example schemas"
-	tagline="CUE packages extracted to a JSON catalog."
->
-	<CatalogHome catalog={catalog}>
-		These pages are generated from the CUE modules in <code>examples/</code>.
-		Open a package, then a definition card.
-	</CatalogHome>
-</Layout>
+<LandingLayout title="cuedoc">
+	<section class="hero">
+		<h1>cuedoc</h1>
+		<p class="lede">
+			Documentation generator for CUE modules.
+		</p>
+		<div class="hero-actions">
+			<a class="btn" href="/schema/"><code>cuedoc</code> schema</a>
+			<a class="btn-ghost" href="/examples/">Example schema</a>
+			<a class="btn-ghost" href={GITHUB_REPO}>GitHub</a>
+		</div>
+	</section>
+
+	<section class="landing-section">
+		<h2>Features</h2>
+		<div class="features">
+			<div class="feature">
+			  <h2>Generate from plain CUE</h2>
+              Use AST-bound comments for docstrings.
+			  <p>
+                
+				</p>
+			</div>
+			<div class="feature">
+				<h2>JSON Extracts</h2>
+			  <p>
+                JSON based intermediate representation extracted with the <code>cuedoc</code> Go executable that directly interacts with the cue library.
+				</p>
+			</div>
+			<div class="feature">
+				<h2>Javascript Package</h2>
+				<p>
+                  Javascript package for reading CUE extracts.
+				</p>
+			</div>
+			<div class="feature">
+				<h2>Astro UI Kit</h2>
+				<p>
+					Includes a <code>cuedoc-astro</code> package for a default look and feel for cuedoc sites.
+				</p>
+			</div>
+			<div class="feature">
+			  <h2>Linked Definitions</h2>
+              Link definitions to effortlessly browse schemas.
+				<p>
+				</p>
+			</div>
+			<div class="feature">
+			  <h2>Examples</h2>
+              Affordances for colocating schemas and examples in orginal the source.
+				<p>
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="landing-section">
+		<h2>Browse some catalogs</h2>
+		<div class="doc-cards">
+			<a class="doc-card" href="/schema/">
+				<h2><code>salotz.info/cuedoc</code></h2>
+				<p>
+					 Authoring schema for <code>cuedoc</code> itself.
+				</p>
+			</a>
+			<a class="doc-card" href="/examples/">
+				<h2><code>salotz.info/isbn</code> and <code>salotz.info/library</code></h2>
+			  <p>
+                    Set of example schemas for a book library. Includes ISBN and library schmeas.
+				</p>
+			</a>
+		</div>
+	</section>
+</LandingLayout>

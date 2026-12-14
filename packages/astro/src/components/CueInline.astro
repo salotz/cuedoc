@@ -1,0 +1,15 @@
+---
+import { linkifyCueParts, packageHref as defaultHref, type Catalog, type HrefFor, type Package } from 'cuedoc'
+
+interface Props {
+	code: string
+	catalog: Catalog
+	pkg: Package
+	hrefFor?: HrefFor
+}
+
+const { code, catalog, pkg, hrefFor = defaultHref } = Astro.props
+const parts = linkifyCueParts(code, catalog, pkg, hrefFor)
+---
+
+<code class="cue-inline">{parts.map((part) => (part.type === 'link' ? <a href={part.href} class="cue-def">{part.value}</a> : part.value))}</code>

@@ -1,12 +1,13 @@
 ---
-import { packageHref, type Package } from 'cuedoc'
+import { packageHref as defaultHref, type HrefFor, type Package } from 'cuedoc'
 
 interface Props {
 	packages: Package[]
 	current?: string
+	hrefFor?: HrefFor
 }
 
-const { packages, current } = Astro.props
+const { packages, current, hrefFor = defaultHref } = Astro.props
 const byModule = new Map<string, Package[]>()
 for (const pkg of packages) {
 	const list = byModule.get(pkg.module) ?? []
@@ -24,10 +25,12 @@ for (const pkg of packages) {
 					{pkgs.map((pkg) => (
 						<li>
 							<a
-								href={packageHref(pkg.importPath)}
+								class="pkg-list__item"
+								href={hrefFor(pkg.importPath)}
 								aria-current={pkg.importPath === current ? 'page' : undefined}
 							>
-								<code>{pkg.importPath}</code>
+								<span class="pkg-list__name">{pkg.name}</span>
+								<span class="pkg-list__path">{pkg.importPath}</span>
 							</a>
 						</li>
 					))}

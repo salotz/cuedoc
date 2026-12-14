@@ -44,6 +44,25 @@ pre {
 	border-radius: 4px;
 }
 
+pre.astro-code,
+pre.cue-code {
+	margin: 0.6rem 0 0;
+	background-color: var(--cuedoc-code-bg) !important;
+	border: 1px solid var(--cuedoc-line);
+	font-family: var(--cuedoc-font-mono);
+}
+
+a.cue-def {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: var(--cuedoc-accent);
+	text-underline-offset: 0.15em;
+}
+
+a.cue-def:hover {
+	color: var(--cuedoc-accent);
+}
+
 .shell {
 	display: grid;
 	grid-template-columns: minmax(14rem, 18rem) 1fr;
@@ -54,6 +73,24 @@ pre {
 	border-right: 1px solid var(--cuedoc-line);
 	padding: 1.5rem 1.25rem 3rem;
 	background: var(--cuedoc-side);
+}
+
+.side-brand {
+	margin: 0 0 1.15rem;
+}
+
+.side-mark {
+	display: inline-block;
+	font-weight: 700;
+	font-size: 1.45rem;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+	text-decoration: none;
+	color: var(--cuedoc-fg);
+}
+
+.side-mark:hover {
+	color: var(--cuedoc-accent);
 }
 
 .side h1 {
@@ -94,8 +131,42 @@ pre {
 	margin: 0.2rem 0;
 }
 
-.pkg-list a[aria-current='page'] {
-	font-weight: 700;
+.pkg-list__item {
+	display: block;
+	padding: 0.45rem 0.55rem;
+	margin: 0.15rem -0.55rem;
+	border-radius: 6px;
+	text-decoration: none;
+	color: inherit;
+	border: 1px solid transparent;
+}
+
+.pkg-list__item:hover,
+.pkg-list__item[aria-current='page'] {
+	background: var(--cuedoc-card);
+	border-color: var(--cuedoc-line);
+}
+
+.pkg-list__name {
+	display: block;
+	font-weight: 600;
+	color: var(--cuedoc-accent);
+}
+
+.pkg-list__path {
+	display: block;
+	font-family: var(--cuedoc-font-mono);
+	font-size: 0.75rem;
+	color: var(--cuedoc-muted);
+	word-break: break-all;
+}
+
+.side-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65rem 1rem;
+	margin: 0 0 1.25rem;
+	font-size: 0.9rem;
 }
 
 .lede {
@@ -126,6 +197,16 @@ pre {
 	font-size: 1.15rem;
 }
 
+.def-examples h3 {
+	font-size: 1rem;
+	margin: 1.15rem 0 0.25rem;
+}
+
+.def-examples .example {
+	background: var(--cuedoc-code-bg);
+	margin: 0.75rem 0 0;
+}
+
 .kind,
 .pill {
 	font-family: var(--cuedoc-font-mono);
@@ -138,6 +219,15 @@ pre {
 
 .doc {
 	white-space: pre-wrap;
+}
+
+.doc-prose {
+	margin: 0 0 0.75rem;
+}
+
+.doc .cue-code,
+.doc pre.astro-code {
+	margin: 0.4rem 0 1rem;
 }
 
 table {

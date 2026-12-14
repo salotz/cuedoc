@@ -1,7 +1,10 @@
 // Catalog records for a small lending library.
 package library
 
-import isbnmod "example.com/isbn"
+import (
+	"salotz.info/cuedoc"
+	isbnmod "example.com/isbn"
+)
 
 #LanguageNames: [
 	"en",
@@ -34,20 +37,22 @@ import isbnmod "example.com/isbn"
 	year?:     int & >=1400
 }
 
-_examples: {
-	dune: #Book & {
-		title:    "Dune"
-		authors: [{name: "Frank Herbert", born: 1920}]
-		isbn:     "9780441172719"
-		language: "en"
-		pages:    896
-		year:     1965
-	}
-	odyssey: #Book & {
-		title:    "The Odyssey"
-		authors: [{name: "Homer"}]
-		isbn:     "9780140449136"
-		language: "en"
-		pages:    541
+_cuedoc: cuedoc.#Cuedoc & {
+	examples: {
+		dune: #Book & {
+			title:    "Dune"
+			authors: [{name: "Frank Herbert", born: 1920}]
+			isbn:     "9780441172719"
+			language: "en"
+			pages:    896
+			year:     1965
+		}
+		odyssey: #Book & {
+			title:    "The Odyssey"
+			authors: [{name: "Homer"}]
+			isbn:     "9780140449136"
+			language: "en"
+			pages:    541
+		}
 	}
 }

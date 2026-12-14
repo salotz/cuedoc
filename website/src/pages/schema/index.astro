@@ -1,0 +1,25 @@
+---
+import CatalogHome from 'cuedoc-astro/views/CatalogHome.astro'
+import DocsShell from '../../layouts/DocsShell.astro'
+import {
+	loadSiteCatalog,
+	productPackages,
+	sitePackageHref,
+} from '../../catalog.ts'
+
+const catalog = loadSiteCatalog()
+const packages = productPackages(catalog)
+---
+
+<DocsShell
+	title="Authoring schema · cuedoc"
+	catalog={catalog}
+	packages={packages}
+	area="schema"
+>
+	<CatalogHome catalog={{ ...catalog, packages }} heading="Authoring schema" hrefFor={sitePackageHref}>
+		CUE module <code>salotz.info/cuedoc</code>. Import it and bind
+		<code>_cuedoc</code> to <code>#Cuedoc</code>. Docstrings stay
+		<code>//</code> comments.
+	</CatalogHome>
+</DocsShell>

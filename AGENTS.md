@@ -29,7 +29,8 @@ Example site in `website/` before any other consumer.
 - `cmd/cuedoc`: CLI
 - `packages/js`: npm `cuedoc`
 - `packages/astro`: npm `cuedoc-astro`
-- `website/`: example Astro site (port 61030)
+- `schema/`: CUE module `salotz.info/cuedoc`
+- `website/`: project Astro site (port 61030)
 
 ### Tooling entrypoints
 

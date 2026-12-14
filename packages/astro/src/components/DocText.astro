@@ -1,0 +1,34 @@
+---
+import {
+	splitDocBlocks,
+	packageHref as defaultHref,
+	type Catalog,
+	type HrefFor,
+	type Package,
+} from 'cuedoc'
+import CueCode from './CueCode.astro'
+
+interface Props {
+	text: string
+	catalog: Catalog
+	pkg: Package
+	hrefFor?: HrefFor
+}
+
+const { text, catalog, pkg, hrefFor = defaultHref } = Astro.props
+const blocks = splitDocBlocks(text)
+---
+
+{
+	blocks.length > 0 && (
+		<div class="doc">
+			{blocks.map((block) =>
+				block.type === 'code' ? (
+					<CueCode code={block.text} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
+				) : (
+					<p class="doc-prose">{block.text}</p>
+				),
+			)}
+		</div>
+	)
+}

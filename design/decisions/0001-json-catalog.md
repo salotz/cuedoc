@@ -17,7 +17,8 @@ The Go extractor emits a JSON document:
 - `apiVersion`: `cuedoc/v1alpha1`
 - `kind`: `Catalog`
 - `packages[]`: import path, module, package name, docs, imports,
-  `#` definitions (kind, CUE source, struct fields), and `_examples`
+  `#` definitions (kind, CUE source, struct fields), and
+  `_cuedoc.examples`
 
 The npm package `cuedoc` is the TypeScript view of that document plus
 Astro cards. Hosts (this `website/`, later others) load the JSON.

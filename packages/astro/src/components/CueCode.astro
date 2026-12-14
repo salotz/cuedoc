@@ -1,0 +1,51 @@
+---
+import { Code } from 'astro:components'
+import { linkifyCueParts, packageHref as defaultHref, type Catalog, type HrefFor, type Package } from 'cuedoc'
+
+interface Props {
+	code: string
+	catalog: Catalog
+	pkg: Package
+	hrefFor?: HrefFor
+}
+
+const { code, catalog, pkg, hrefFor = defaultHref } = Astro.props
+
+const defLinks = {
+	name: 'cuedoc-def-links',
+	span(node: { children?: Array<Record<string, unknown>> }) {
+		if (!Array.isArray(node.children)) {
+			return
+		}
+		node.children = node.children.flatMap((child) => {
+			if (child.type !== 'text' || typeof child.value !== 'string') {
+				return [child]
+			}
+			return linkifyCueParts(child.value, catalog, pkg, hrefFor).map((part) => {
+				if (part.type === 'text') {
+					return { type: 'text', value: part.value }
+				}
+				return {
+					type: 'element',
+					tagName: 'a',
+					properties: { href: part.href, class: 'cue-def' },
+					children: [{ type: 'text', value: part.value }],
+				}
+			})
+		})
+	},
+}
+---
+
+{
+	code && (
+		<Code
+			code={code}
+			lang="cue"
+			theme="github-light"
+			wrap
+			class="cue-code"
+			transformers={[defLinks]}
+		/>
+	)
+}

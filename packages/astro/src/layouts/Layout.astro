@@ -1,7 +1,12 @@
 ---
-import type { Package } from 'cuedoc'
+import { packageHref as defaultHref, type HrefFor, type Package } from 'cuedoc'
 import PackageList from '../components/PackageList.astro'
 import '../styles/theme.css'
+
+interface NavLink {
+	href: string
+	label: string
+}
 
 interface Props {
 	title: string
@@ -11,6 +16,9 @@ interface Props {
 	tagline?: string
 	homeHref?: string
 	favicon?: string
+	themeClass?: string
+	hrefFor?: HrefFor
+	links?: NavLink[]
 }
 
 const {
@@ -18,14 +26,17 @@ const {
 	packages,
 	current,
 	heading = 'cuedoc',
-	tagline = 'CUE schema catalog',
+	tagline = 'Documentation generator for CUE schema modules.',
 	homeHref = '/',
 	favicon = '/favicon.svg',
+	themeClass,
+	hrefFor = defaultHref,
+	links = [],
 } = Astro.props
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class={themeClass}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -35,12 +46,21 @@ const {
 	<body>
 		<div class="shell">
 			<aside class="side">
-				<p>
-					<a href={homeHref}>cuedoc</a>
+				<p class="side-brand">
+					<a class="side-mark" href={homeHref}>cuedoc</a>
 				</p>
 				<h1>{heading}</h1>
 				<p class="tagline">{tagline}</p>
-				<PackageList packages={packages} current={current} />
+				{
+					links.length > 0 && (
+						<nav class="side-links" aria-label="Site">
+							{links.map((link) => (
+								<a href={link.href}>{link.label}</a>
+							))}
+						</nav>
+					)
+				}
+				<PackageList packages={packages} current={current} hrefFor={hrefFor} />
 			</aside>
 			<main class="main">
 				<slot />

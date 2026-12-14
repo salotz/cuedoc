@@ -1,7 +1,8 @@
 # Example site (cuedoc)
 
 Nested Astro site in this directory. Catalog JSON comes from the
-parent Go extractor. Do not copy schema sources into `src/`.
+parent Go extractor (`schema/` plus `examples/`). Do not copy schema
+sources into `src/`.
 
 Run tooling from **this directory**.
 

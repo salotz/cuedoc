@@ -1,0 +1,37 @@
+---
+import { packageByImportPath } from 'cuedoc'
+import PackagePage from 'cuedoc-astro/views/PackagePage.astro'
+import DocsShell from '../../layouts/DocsShell.astro'
+import {
+	loadSiteCatalog,
+	productPackages,
+	sitePackageHref,
+} from '../../catalog.ts'
+
+export function getStaticPaths() {
+	const catalog = loadSiteCatalog()
+	return productPackages(catalog).map((pkg) => ({
+		params: { pkg: pkg.importPath },
+	}))
+}
+
+const catalog = loadSiteCatalog()
+const importPath = Astro.params.pkg
+if (!importPath) {
+	throw new Error('missing package param')
+}
+const pkg = packageByImportPath(catalog, importPath)
+if (!pkg) {
+	throw new Error(`unknown package ${importPath}`)
+}
+---
+
+<DocsShell
+	title={`${pkg.importPath} · cuedoc`}
+	catalog={catalog}
+	packages={productPackages(catalog)}
+	current={pkg.importPath}
+	area="schema"
+>
+	<PackagePage catalog={catalog} pkg={pkg} hrefFor={sitePackageHref} />
+</DocsShell>

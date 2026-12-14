@@ -13,10 +13,12 @@ package basic
 // A name that starts with an uppercase letter.
 #Name: string & =~"^[A-Z]"
 
-_examples: {
-	origin: #Point & {
-		x: 0
-		y: 0
+_cuedoc: {
+	examples: {
+		origin: #Point & {
+			x: 0
+			y: 0
+		}
+		title: #Name & "North"
 	}
-	title: #Name & "North"
 }

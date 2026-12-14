@@ -6,7 +6,8 @@ Turn CUE schema modules into browsable documentation, like TypeDoc
 for TypeScript.
 
 CUE is the design language. Do not invent a second IDL.
-Comments and `_examples` are the docstring and fixtures.
+Comments are the docstring. `_cuedoc.examples` are the fixtures
+(`salotz.info/cuedoc`).
 
 ## Name
 
@@ -19,7 +20,7 @@ Comments and `_examples` are the docstring and fixtures.
 Document RFC CUE modules (`rfcs/*/schemas`) and other `salotz.info/…`
 schema packages without sending readers only to GitHub source.
 
-First consumer in this repo is the **example site**, not the RFC
+First consumer in this repo is the **project site**, not the RFC
 catalog. The RFC website becomes a later adapter.
 
 ## MVP
@@ -28,6 +29,7 @@ catalog. The RFC website becomes a later adapter.
 2. Example Astro site that renders that catalog.
 3. npm packages the example site uses: `cuedoc` (catalog) and
    `cuedoc-astro` (Astro UI). A later RFC adapter can depend on those.
+4. CUE module `salotz.info/cuedoc` (`#Cuedoc`) for `_cuedoc`.
 
 ## Non-goals (this product)
 

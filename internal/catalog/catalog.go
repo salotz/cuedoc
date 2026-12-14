@@ -33,11 +33,12 @@ type Import struct {
 
 // Definition is a package-level `#Name` schema.
 type Definition struct {
-	Name   string  `json:"name"`
-	Doc    string  `json:"doc,omitempty"`
-	Kind   string  `json:"kind"`
-	Cue    string  `json:"cue"`
-	Fields []Field `json:"fields,omitempty"`
+	Name     string    `json:"name"`
+	Doc      string    `json:"doc,omitempty"`
+	Kind     string    `json:"kind"`
+	Cue      string    `json:"cue"`
+	Fields   []Field   `json:"fields,omitempty"`
+	Examples []Example `json:"examples,omitempty"`
 }
 
 // Field is a struct member of a definition.
@@ -50,9 +51,10 @@ type Field struct {
 	Cue        string `json:"cue,omitempty"`
 }
 
-// Example is one entry under a package `_examples` struct.
+// Example is one named fixture under `_cuedoc.examples`.
 type Example struct {
 	Name string `json:"name"`
 	Doc  string `json:"doc,omitempty"`
 	Cue  string `json:"cue"`
+	Def  string `json:"def,omitempty"`
 }

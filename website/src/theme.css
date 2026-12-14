@@ -1,5 +1,5 @@
 /*
-  Override cuedoc-astro tokens. Defaults live in
+  Override cuedoc-astro tokens. Defaults (schema / maroon paper) live in
   packages/astro/src/styles/theme.css.
 
   --cuedoc-bg
@@ -14,6 +14,18 @@
   --cuedoc-font-mono
 */
 
-:root {
-	/* --cuedoc-accent: #1b4d6e; */
+html.theme-examples {
+	--cuedoc-color-scheme: light;
+	--cuedoc-bg: #eef2f6;
+	--cuedoc-fg: #16202c;
+	--cuedoc-muted: #4d5c6b;
+	--cuedoc-card: #f7fafc;
+	--cuedoc-line: #c5d0da;
+	--cuedoc-accent: #1b4d6e;
+	--cuedoc-code-bg: #e3ebf2;
+	--cuedoc-side: #e2eaf1;
+}
+
+html.theme-schema {
+	/* Product schema keeps the default maroon paper tokens. */
 }

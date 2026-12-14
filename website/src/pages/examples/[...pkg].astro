@@ -1,13 +1,16 @@
 ---
 import { packageByImportPath } from 'cuedoc'
-import Layout from 'cuedoc-astro/layouts/Layout.astro'
 import PackagePage from 'cuedoc-astro/views/PackagePage.astro'
-import '../../theme.css'
-import { loadSiteCatalog } from '../../catalog.ts'
+import DocsShell from '../../layouts/DocsShell.astro'
+import {
+	examplePackages,
+	loadSiteCatalog,
+	sitePackageHref,
+} from '../../catalog.ts'
 
 export function getStaticPaths() {
 	const catalog = loadSiteCatalog()
-	return catalog.packages.map((pkg) => ({
+	return examplePackages(catalog).map((pkg) => ({
 		params: { pkg: pkg.importPath },
 	}))
 }
@@ -23,12 +26,12 @@ if (!pkg) {
 }
 ---
 
-<Layout
+<DocsShell
 	title={`${pkg.importPath} · cuedoc`}
-	packages={catalog.packages}
+	catalog={catalog}
+	packages={examplePackages(catalog)}
 	current={pkg.importPath}
-	heading="Example schemas"
-	tagline="CUE packages extracted to a JSON catalog."
+	area="examples"
 >
-	<PackagePage catalog={catalog} pkg={pkg} />
-</Layout>
+	<PackagePage catalog={catalog} pkg={pkg} hrefFor={sitePackageHref} />
+</DocsShell>
