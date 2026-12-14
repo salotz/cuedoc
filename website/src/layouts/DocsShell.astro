@@ -4,6 +4,7 @@ import '../theme.css'
 import {
 	docsNav,
 	sitePackageHref,
+	withBase,
 	type Catalog,
 } from '../catalog.ts'
 import type { Package } from 'cuedoc'
@@ -32,7 +33,8 @@ const themeClass = area === 'schema' ? 'theme-schema' : 'theme-examples'
 	current={current}
 	heading={heading}
 	tagline={tagline}
-	homeHref="/"
+	homeHref={withBase('/')}
+	favicon={withBase('favicon.svg')}
 	themeClass={themeClass}
 	hrefFor={sitePackageHref}
 	links={docsNav(area)}

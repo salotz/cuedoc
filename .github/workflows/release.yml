@@ -1,0 +1,104 @@
+# Release pipeline: on vB.R.G tags (Growth Versioning).
+# Builds a stamped linux/amd64 archive, GitHub Release assets, then a
+# signed packslip bundle (https://packslip.dev/) for mise installers.
+#
+# Signer: this workflow file only (consumers pin workflow path). Do not move
+# packslip signing to a different workflow without a consumer trust reset.
+
+name: release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    name: build-publish-packslip
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Parse tag (B.R.G)
+        id: ver
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME}"
+          case "$tag" in
+            v[0-9]*.[0-9]*.[0-9]*)
+              ver="${tag#v}"
+              ;;
+            *)
+              echo "error: tag must be vB.R.G (got ${tag})" >&2
+              exit 1
+              ;;
+          esac
+          case "$ver" in
+            *[!0-9.]* | *..* | *.*.*.*)
+              echo "error: invalid B.R.G ${ver}" >&2
+              exit 1
+              ;;
+          esac
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+          echo "artifact_stem=cuedoc-${ver}-linux-x64" >> "$GITHUB_OUTPUT"
+
+      - name: Install mise tools
+        uses: jdx/mise-action@v2
+
+      - name: Test
+        run: mise exec -- go test ./...
+
+      - name: Vet
+        run: mise exec -- go vet ./...
+
+      - name: Build linux/amd64 archive
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          set -eu
+          mkdir -p dist
+          stem="${{ steps.ver.outputs.artifact_stem }}"
+          GOOS=linux GOARCH=amd64 \
+            mise exec -- go build -o "dist/${stem}.bin" ./cmd/cuedoc
+          # Archive root = bare `cuedoc` (Go CLI packslip recipe).
+          cp "dist/${stem}.bin" dist/cuedoc
+          tar -C dist -czf "dist/${stem}.tar.gz" cuedoc
+          rm -f dist/cuedoc
+          (
+            cd dist
+            sha256sum "${stem}.bin" "${stem}.tar.gz" \
+              > "cuedoc-${{ steps.ver.outputs.version }}_SHA256SUMS"
+          )
+
+      - name: Publish GitHub Release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: ${{ steps.ver.outputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/${{ steps.ver.outputs.artifact_stem }}.bin
+            dist/${{ steps.ver.outputs.artifact_stem }}.tar.gz
+            dist/cuedoc-${{ steps.ver.outputs.version }}_SHA256SUMS
+
+      - name: Sign packslip and upload bundle
+        uses: jdx/packslip@v1
+        id: packslip
+        with:
+          artifacts: dist/${{ steps.ver.outputs.artifact_stem }}.tar.gz
+          bin: cuedoc
+          tag: ${{ steps.ver.outputs.tag }}
+          version: ${{ steps.ver.outputs.version }}
+          project: github.com/salotz/cuedoc
+          attest: true
+          upload: true

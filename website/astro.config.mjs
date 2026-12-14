@@ -6,7 +6,12 @@ import { defineConfig } from 'astro/config';
 
 const cuedocRoot = fileURLToPath(new URL('../packages/js', import.meta.url));
 
+const pagesSite = process.env.ASTRO_SITE || undefined
+const pagesBase = process.env.ASTRO_BASE || '/'
+
 export default defineConfig({
+	site: pagesSite,
+	base: pagesBase,
 	trailingSlash: 'always',
 	server: {
 		host: '127.0.0.1',

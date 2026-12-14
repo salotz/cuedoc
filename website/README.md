@@ -12,6 +12,10 @@ See [contributing/development.md](./contributing/development.md).
 | `/schema/` | Authoring schema (`salotz.info/cuedoc`), maroon theme |
 | `/examples/` | Dogfood packages (`example.com/…`), slate theme |
 
+GitHub Pages (after CI):
+[https://salotz.github.io/cuedoc/](https://salotz.github.io/cuedoc/).
+Local preview does not use the `/cuedoc/` prefix.
+
 Catalog JSON is generated from [`../schema/`](../schema/) and
 [`../examples/`](../examples/) by the parent extractor. Schema sources
 are not copied into `src/`.

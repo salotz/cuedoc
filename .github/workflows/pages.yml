@@ -1,0 +1,63 @@
+# Deploy the example site to GitHub Pages at
+# https://salotz.github.io/cuedoc/
+#
+# Repo setting (once): Settings → Pages → Source: GitHub Actions.
+# Agents do not trigger this workflow unless asked.
+
+name: pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    name: build-site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install mise tools
+        uses: jdx/mise-action@v2
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build
+        working-directory: website
+        env:
+          ASTRO_SITE: https://salotz.github.io
+          ASTRO_BASE: /cuedoc/
+        run: |
+          set -eu
+          npm ci
+          npm run build
+          sh ../.github/scripts/check-pages-base dist
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

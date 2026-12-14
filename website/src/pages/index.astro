@@ -1,6 +1,6 @@
 ---
 import LandingLayout from '../layouts/LandingLayout.astro'
-import { GITHUB_REPO } from '../catalog.ts'
+import { GITHUB_REPO, withBase } from '../catalog.ts'
 ---
 
 <LandingLayout title="cuedoc">
@@ -10,8 +10,8 @@ import { GITHUB_REPO } from '../catalog.ts'
 			Documentation generator for CUE modules.
 		</p>
 		<div class="hero-actions">
-			<a class="btn" href="/schema/"><code>cuedoc</code> schema</a>
-			<a class="btn-ghost" href="/examples/">Example schema</a>
+			<a class="btn" href={withBase('/schema/')}><code>cuedoc</code> schema</a>
+			<a class="btn-ghost" href={withBase('/examples/')}>Example schema</a>
 			<a class="btn-ghost" href={GITHUB_REPO}>GitHub</a>
 		</div>
 	</section>
@@ -62,13 +62,13 @@ import { GITHUB_REPO } from '../catalog.ts'
 	<section class="landing-section">
 		<h2>Browse some catalogs</h2>
 		<div class="doc-cards">
-			<a class="doc-card" href="/schema/">
+			<a class="doc-card" href={withBase('/schema/')}>
 				<h2><code>salotz.info/cuedoc</code></h2>
 				<p>
 					 Authoring schema for <code>cuedoc</code> itself.
 				</p>
 			</a>
-			<a class="doc-card" href="/examples/">
+			<a class="doc-card" href={withBase('/examples/')}>
 				<h2><code>salotz.info/isbn</code> and <code>salotz.info/library</code></h2>
 			  <p>
                     Set of example schemas for a book library. Includes ISBN and library schmeas.

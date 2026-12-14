@@ -20,19 +20,35 @@ export function examplePackages(catalog: Catalog): Package[] {
 	return catalog.packages.filter((pkg) => !isProductPackage(pkg))
 }
 
+/** Astro `base`, always a trailing slash (`/` or `/cuedoc/`). */
+export function siteRoot(): string {
+	return import.meta.env.BASE_URL
+}
+
+export function withBase(path: string): string {
+	if (/^https?:\/\//.test(path)) {
+		return path
+	}
+	const rel = path.replace(/^\/+/, '')
+	if (!rel) {
+		return siteRoot()
+	}
+	return `${siteRoot()}${rel}`
+}
+
 export function sitePackageHref(importPath: string): string {
-	const base = isProductPackage(importPath) ? '/schema' : '/examples'
-	return `${base}/${importPath}/`
+	const area = isProductPackage(importPath) ? 'schema' : 'examples'
+	return withBase(`/${area}/${importPath}/`)
 }
 
 export const siteNav = [
-	{ href: '/', label: 'Home' },
-	{ href: '/schema/', label: 'Schema' },
-	{ href: '/examples/', label: 'Examples' },
+	{ href: withBase('/'), label: 'Home' },
+	{ href: withBase('/schema/'), label: 'Schema' },
+	{ href: withBase('/examples/'), label: 'Examples' },
 	{ href: GITHUB_REPO, label: 'GitHub' },
 ]
 
 export function docsNav(area: 'schema' | 'examples'): { href: string; label: string }[] {
-	const other = area === 'schema' ? '/examples/' : '/schema/'
+	const other = withBase(area === 'schema' ? '/examples/' : '/schema/')
 	return siteNav.filter((link) => link.href !== other)
 }

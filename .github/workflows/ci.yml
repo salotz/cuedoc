@@ -1,0 +1,47 @@
+# Check pipeline: Go test/vet, catalog unit tests, example site build.
+# Tool pins come from mise.toml (do not diverge Go/Node versions here).
+
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: test-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install mise tools
+        uses: jdx/mise-action@v2
+
+      - name: Go test
+        run: mise exec -- go test ./...
+
+      - name: Go vet
+        run: mise exec -- go vet ./...
+
+      - name: Catalog unit tests
+        run: mise exec -- node --test packages/js/src/catalog.test.ts
+
+      - name: Example site build
+        working-directory: website
+        env:
+          ASTRO_SITE: https://salotz.github.io
+          ASTRO_BASE: /cuedoc/
+        run: |
+          set -eu
+          npm ci
+          npm run build
+          sh ../.github/scripts/check-pages-base dist
