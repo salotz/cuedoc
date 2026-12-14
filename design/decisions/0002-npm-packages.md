@@ -14,7 +14,8 @@ Later hosts may not be Astro.
 
 - **`cuedoc`** (`packages/js`): catalog types and helpers only.
 - **`cuedoc-astro`** (`packages/astro`): layout, catalog views, default
-  theme. Depends on `cuedoc`. Peer on Astro.
+  theme. Peer on `cuedoc` and Astro.
+- Install from **this git repository**, not the npm registry.
 
 The example site is a thin host: routes, catalog JSON load, optional
 `--cuedoc-*` token overrides. It is not a second copy of the UI.
@@ -22,5 +23,7 @@ The example site is a thin host: routes, catalog JSON load, optional
 ## Consequences
 
 - Importing `cuedoc` does not pull Astro.
-- A second Astro site (RFC website) can depend on `cuedoc-astro`.
+- A second Astro site (RFC website) can depend on `cuedoc-astro` via git.
 - A non-Astro host uses `cuedoc` only.
+- No npm publish step. Hosts use `github:salotz/cuedoc#path:packages/…`
+  or `file:` checkouts.

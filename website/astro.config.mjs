@@ -18,6 +18,11 @@ export default defineConfig({
 		port: 61030,
 	},
 	vite: {
+		server: {
+			fs: {
+				allow: ['..'],
+			},
+		},
 		resolve: {
 			alias: {
 				cuedoc: cuedocRoot,

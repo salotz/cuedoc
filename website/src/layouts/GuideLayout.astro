@@ -1,0 +1,34 @@
+---
+import LandingLayout from './LandingLayout.astro'
+import { guideNav } from '../guide.ts'
+import '../styles/guide.css'
+
+interface Props {
+	title: string
+	current: string
+}
+
+const { title, current } = Astro.props
+---
+
+<LandingLayout title={title}>
+	<div class="guide">
+		<nav class="guide-nav" aria-label="User guide">
+			<p class="guide-nav__label">User guide</p>
+			<ul>
+				{
+					guideNav.map((item) => (
+						<li>
+							<a href={item.href} aria-current={item.href === current ? 'page' : undefined}>
+								{item.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+		<article class="guide-article">
+			<slot />
+		</article>
+	</div>
+</LandingLayout>

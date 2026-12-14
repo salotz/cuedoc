@@ -9,6 +9,7 @@ See [contributing/development.md](./contributing/development.md).
 | Path | What |
 |------|------|
 | `/` | Project landing |
+| `/guide/` | User guide (Markdown from [`../docs/`](../docs/), not copied into `src/`) |
 | `/schema/` | Authoring schema (`salotz.info/cuedoc`), maroon theme |
 | `/examples/` | Dogfood packages (`example.com/…`), slate theme |
 

@@ -74,24 +74,10 @@ mise use -g packslip:github.com/salotz/cuedoc
 
 Do not move that job to another workflow file without a pin reset.
 
-## npm packages (`cuedoc`, `cuedoc-astro`)
+## JavaScript packages
 
-They stay `private` and unpublished. Other repos can depend on git
-(npm git specs, like pip `git+…#subdirectory=`):
+Not published to the npm registry. Hosts install from git (or
+`file:`). User-facing steps: [docs/how-to/install.md](../docs/how-to/install.md).
 
-```json
-{
-  "dependencies": {
-    "cuedoc": "github:salotz/cuedoc#path:packages/js"
-  }
-}
-```
-
-`cuedoc-astro` still has `"cuedoc": "file:../js"`, so it only
-resolves inside this monorepo (or after both are on a registry).
-A second Astro site in another clone can use `file:` paths or npm
-workspaces until you publish.
-
-Publishing to the npm registry is optional and later: drop
-`private`, version the packages, and replace `file:` with a
-semver range on `cuedoc`.
+`cuedoc-astro` peers on `cuedoc` and Astro 7. This repo’s website
+depends on both via `file:../packages/…`.

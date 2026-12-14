@@ -18,7 +18,7 @@ routes, catalog JSON, theme overrides. First reading surface.
 
 ## adapter
 
-Two npm packages:
+Two JavaScript packages (git, not the npm registry):
 
 - `cuedoc`: catalog types and helpers (`packages/js`)
 - `cuedoc-astro`: Astro UI kit (`packages/astro`)

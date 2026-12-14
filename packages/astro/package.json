@@ -15,10 +15,8 @@
     "./components/ImportList.astro": "./src/components/ImportList.astro",
     "./components/PackageList.astro": "./src/components/PackageList.astro"
   },
-  "dependencies": {
-    "cuedoc": "file:../js"
-  },
   "peerDependencies": {
-    "astro": "^7.0.0"
+    "astro": "^7.0.0",
+    "cuedoc": "*"
   }
 }

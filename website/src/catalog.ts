@@ -43,6 +43,7 @@ export function sitePackageHref(importPath: string): string {
 
 export const siteNav = [
 	{ href: withBase('/'), label: 'Home' },
+	{ href: withBase('/guide/'), label: 'Guide' },
 	{ href: withBase('/schema/'), label: 'Schema' },
 	{ href: withBase('/examples/'), label: 'Examples' },
 	{ href: GITHUB_REPO, label: 'GitHub' },

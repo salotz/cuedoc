@@ -43,4 +43,5 @@ catalog. The RFC website becomes a later adapter.
 - Browser / WASM playground: evaluate or unify example values against
   schemas in the docs site
 - Standalone pages for third-party `external/` modules
-- Extracting this npm package to a public registry
+- Publishing JavaScript packages to a public registry (not planned;
+  install from git)

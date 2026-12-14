@@ -13,22 +13,23 @@ Yerk: `yerk://personal/cuedoc` (this replica is `main`).
 ## This repository
 
 FQ name `salotz.cuedoc`.
-CLI / npm id: `cuedoc`.
+CLI / JS id: `cuedoc`.
 One-liner: documentation generator for CUE schema modules.
 
 Go extractor + JSON catalog.
-npm: `cuedoc` (types) and `cuedoc-astro` (Astro UI).
-Example site in `website/` before any other consumer.
+JS from git: `cuedoc` (types) and `cuedoc-astro` (Astro UI).
+No npm registry. Example site in `website/` before any other consumer.
 
 ### Pointers
 
 - [README.md](./README.md): human hub
+- [docs/](docs/): user guide
 - [design/goals.md](./design/goals.md)
 - [contributing/development.md](./contributing/development.md)
 - [`.agents/plans/`](.agents/plans/): current plan
 - `cmd/cuedoc`: CLI
-- `packages/js`: npm `cuedoc`
-- `packages/astro`: npm `cuedoc-astro`
+- `packages/js`: JS `cuedoc` (git)
+- `packages/astro`: JS `cuedoc-astro` (git)
 - `schema/`: CUE module `salotz.info/cuedoc`
 - `website/`: project Astro site (port 61030)
 
