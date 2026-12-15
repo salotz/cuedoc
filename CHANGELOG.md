@@ -9,11 +9,9 @@ Audience is end users.
 
 ## [Unreleased]
 
-## [0.0.0] - 2026-12-14
+## [0.0.1] - 2026-12-15
 
-Pre-release snapshot of the in-tree tools and example site. Not a git
-tag; the first tagged product release will be `v0.0.1` (or a manual
-`v0.0.0` if that snapshot is shipped as-is).
+First tagged release.
 
 ### Improvements
 
@@ -22,3 +20,8 @@ tag; the first tagged product release will be `v0.0.1` (or a manual
 - `cuedoc-astro` Astro UI kit for module and package pages
 - Authoring schema `salotz.info/cuedoc`
 - Example Starlight site with catalog pages, a user guide, and source listings
+- GitHub Release with a packslip-signed linux/x64 archive (`mise use -g packslip:github.com/salotz/cuedoc`)
+- JavaScript packages install from this git repository at the same tag (`github:salotz/cuedoc#v0.0.1::path:packages/js`)
+
+[Unreleased]: https://github.com/salotz/cuedoc/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/salotz/cuedoc/releases/tag/v0.0.1

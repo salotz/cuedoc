@@ -158,7 +158,10 @@ export default defineConfig({
 				starlightChangelogs(),
 				starlightVersions({
 					current: { label: 'Latest' },
-					versions: [{ slug: '0-0-0', label: '0.0.0', redirect: 'root' }],
+					versions: [
+						{ slug: '0-0-1', label: '0.0.1', redirect: 'root' },
+						{ slug: '0-0-0', label: '0.0.0', redirect: 'root' },
+					],
 				}),
 				starlightLlmsTxt({
 					projectName: 'cuedoc',
@@ -196,8 +199,8 @@ export default defineConfig({
 						},
 					],
 					promote: ['docs', 'docs/getting-started/**'],
-					exclude: ['docs/changelog/**', '0-0-0/**'],
-					demote: ['docs/changelog/**', '0-0-0/**'],
+					exclude: ['docs/changelog/**', '0-0-0/**', '0-0-1/**'],
+					demote: ['docs/changelog/**', '0-0-0/**', '0-0-1/**'],
 				}),
 			],
 			editLink: {
