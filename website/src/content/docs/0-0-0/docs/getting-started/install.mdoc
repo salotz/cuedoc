@@ -1,0 +1,56 @@
+---
+title: Installation
+description: How to install cuedoc components.
+---
+
+There are multiple components to `cuedoc` that you can use and installed in different ways.
+
+1. The Go CLI for generating the static cuedoc JSON IR
+2. The javascript library
+3. The Astro component for building a documentation website
+
+## CLI
+
+Note that the `cue` functionality uses the `cuelang.org/go` library linked into the executable.
+
+
+### `mise` / `packslip`
+
+This is the smoothest path to installation.
+
+The CLI is packaged with [packslip](https://packslip.dev/) which is best consumed through [`mise`](https://mise.jdx.dev/).
+
+```sh
+mise use -g packslip:github.com/salotz/cuedoc
+cuedoc -h
+```
+
+### Direct Download
+
+The Go CLI can be downloaded directly from [Github Releases](https://github.com/salotz/cuedoc/releases).
+
+
+### Build it yourself
+
+```sh
+go install github.com/salotz/cuedoc/cmd/cuedoc@main
+```
+
+## JavaScript libraries
+
+We do not provide an `npm` package.
+You should install directly from this git repository.
+
+If you want the astro components be sure to install that as well.
+
+```json {% title="package.json" %}
+{
+  "dependencies": {
+    "cuedoc": "github:salotz/cuedoc#path:packages/js",
+    "cuedoc-astro": "github:salotz/cuedoc#path:packages/astro"
+  }
+}
+```
+
+`cuedoc-astro` needs a host with Astro 7 and `cuedoc`. It does not
+depend on a registry copy of either.

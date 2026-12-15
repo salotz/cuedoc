@@ -8,6 +8,7 @@ catalog. A site renders that catalog; this repo’s [`website/`](website/)
 is the first one.
 
 **Users:** [docs](website/src/content/docs/docs/) (install, tutorial, CLI, authoring, Astro host).
+Releases: [CHANGELOG.md](CHANGELOG.md).
 
 There is no npm registry package. The CLI is a binary. JavaScript
 libraries are installed from this git repo

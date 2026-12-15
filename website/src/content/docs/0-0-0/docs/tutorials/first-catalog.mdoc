@@ -1,0 +1,72 @@
+---
+title: First catalog
+description: Walkthrough of documenting a tiny schema
+---
+
+You need the `cuedoc` binary ([Installation](../getting-started/install/)) and
+`cue` on `PATH` if you want to `cue vet` the module yourself.
+
+## 1. A module with a definition
+
+Here we have a basic example of a CUE module that defines a single `#Point` definition for a 2-dimensional point.
+
+Here is the layout:
+
+{% filetree %}
+- cue.mod
+  - module.cue
+- point.cue
+- _cuedoc.cue
+{% /filetree %}
+
+```cue {% title="_cuedoc.cue" meta="annotations=side" %}
+// The demo package [!annotate] Package docstring
+package demo
+
+import "salotz.info/cuedoc" // [!annotate] Import cuedoc only here
+
+_cuedoc: cuedoc.#Cuedoc // [!annotate] Constrains fragments unified from other files
+```
+
+```cue {% title="point.cue" meta="annotations=side" %}
+// 2D point schema [!annotate] File docstring
+package demo
+
+// A point on a plane. [!annotate] Docstring for the `#Point` definition
+#Point: {
+	// Horizontal position. [!annotate] Docstring for each attribute field
+	x: int
+	// Vertical position.
+	y: int
+}
+
+_cuedoc: files: point: examples: { // [!annotate] File-level examples; unifies with `cuedoc.cue`
+	// A point at the origin. [!annotate] Example docstring
+	origin: #Point & { x: 0, y: 0 }
+}
+```
+
+The standard CUE module metadata file as well with the name of the module:
+
+```cue {% title="cue.mod/module.cue" %}
+module: "example.com/demo"
+language: { version: "v0.17.0" }
+```
+
+## 2. Extract
+
+Generate the `catalog.json` file from the schema:
+
+```sh
+cuedoc -o catalog.json ./schema ./demo
+```
+
+`catalog.json` should list `example.com/demo` with `#Point`, fields
+`x` and `y`, and example `origin`.
+
+## 3. Render (optional)
+
+Put `catalog.json` in an Astro host and follow
+[Host an Astro site](../guides/host-an-astro-site/).
+This repo’s `website/` is a worked example (Starlight docs app +
+schema + examples catalogs).

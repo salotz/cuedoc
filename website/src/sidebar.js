@@ -18,6 +18,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { makeChangelogsSidebarLinks } from 'starlight-changelogs'
+
 const catalogPath = join(dirname(fileURLToPath(import.meta.url)), '..', '.generated', 'catalog.json')
 
 function loadCatalog() {
@@ -111,6 +113,15 @@ export const docsSidebar = [
 				items: nestModules('schema'),
 			},
 			{ autogenerate: { directory: 'docs/reference' } },
+		],
+	},
+	{
+		label: 'Project',
+		items: [
+			...makeChangelogsSidebarLinks([
+				{ type: 'all', base: 'docs/changelog', label: 'Changelog' },
+			]),
+			{ label: 'llms.txt', link: '/llms.txt' },
 		],
 	},
 ]

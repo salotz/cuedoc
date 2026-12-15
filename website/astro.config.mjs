@@ -10,6 +10,9 @@ import { defineConfig } from 'astro/config'
 import starlightThemeFlexoki from 'starlight-theme-flexoki'
 import codeblocks from 'starlight-codeblocks'
 import starlightFullViewMode from 'starlight-fullview-mode'
+import starlightChangelogs from 'starlight-changelogs'
+import starlightLlmsTxt from 'starlight-llms-txt'
+import starlightVersions from 'starlight-versions'
 
 import { docsSidebar } from './src/sidebar.js'
 
@@ -152,11 +155,60 @@ export default defineConfig({
 					},
 				}),
 				starlightFullViewMode({ rightSidebarEnabled: false }),
+				starlightChangelogs(),
+				starlightVersions({
+					current: { label: 'Latest' },
+					versions: [{ slug: '0-0-0', label: '0.0.0', redirect: 'root' }],
+				}),
+				starlightLlmsTxt({
+					projectName: 'cuedoc',
+					description:
+						'Documentation generator for CUE schema modules. A Go CLI extracts a JSON catalog; JavaScript and Astro packages render it.',
+					details:
+						'Authoring is CUE comments and `#Type` definitions. Schema catalog pages live under `/schema/` and `/examples/`; this file covers the user guide.',
+					optionalLinks: [
+						{
+							label: 'cuedoc schema',
+							url: `${pagesSite.replace(/\/$/, '')}/schema/module/salotz.info/cuedoc/`,
+							description: 'Authoring schema for cuedoc itself',
+						},
+						{
+							label: 'GitHub',
+							url: 'https://github.com/salotz/cuedoc',
+							description: 'Source repository',
+						},
+					],
+					customSets: [
+						{
+							label: 'Getting started',
+							description: 'install and first catalog',
+							paths: ['docs', 'docs/getting-started/**', 'docs/tutorials/**'],
+						},
+						{
+							label: 'Guides',
+							description: 'hosting and authoring',
+							paths: ['docs/guides/**', 'docs/design/**'],
+						},
+						{
+							label: 'Reference',
+							description: 'CLI, JavaScript, and Astro kit',
+							paths: ['docs/reference/**'],
+						},
+					],
+					promote: ['docs', 'docs/getting-started/**'],
+					exclude: ['docs/changelog/**', '0-0-0/**'],
+					demote: ['docs/changelog/**', '0-0-0/**'],
+				}),
 			],
 			editLink: {
 				baseUrl: 'https://github.com/salotz/cuedoc/edit/main/website/',
 			},
 			social: [
+				{
+					icon: 'document',
+					label: 'llms.txt',
+					href: '/llms.txt',
+				},
 				{
 					icon: 'github',
 					label: 'GitHub',
@@ -170,7 +222,7 @@ export default defineConfig({
 	vite: {
 		server: {
 			fs: {
-				allow: [cuedocRoot, cuedocAstroRoot],
+				allow: [cuedocRoot, cuedocAstroRoot, repoRoot],
 			},
 		},
 		resolve: {

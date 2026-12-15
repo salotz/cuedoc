@@ -1,0 +1,108 @@
+---
+title: JavaScript
+description: Catalog types and helpers in the cuedoc package. No UI.
+sidebar:
+  order: 2
+---
+
+The **`cuedoc`** package (`packages/js`) is catalog types and helpers
+for `cuedoc/v1alpha1` JSON. No UI. No Astro.
+
+Installed from **this git repository**, never from the npm registry.
+See [Installation](../getting-started/install/).
+
+Astro views and theme: [`cuedoc-astro`](../astro/).
+
+```ts
+import {
+	parseCatalog,
+	packageByImportPath,
+	moduleByPath,
+	packageHref,
+	moduleHref,
+	definitionHref,
+	type Catalog,
+	type Module,
+	type Package,
+	type HrefFor,
+	type ModuleHrefFor,
+} from 'cuedoc'
+```
+
+## Catalog
+
+`parseCatalog` accepts a parsed object or a JSON string. It checks
+`apiVersion` (`cuedoc/v1alpha1`) and `kind` (`Catalog`), and that
+`packages` is an array. `modules` is optional (derived from
+`package.module` when omitted).
+
+```ts
+const catalog = parseCatalog(catalogJson) // [!code highlight]
+const pkg = packageByImportPath(catalog, 'example.com/isbn')
+const mod = moduleByPath(catalog, 'example.com/library')
+```
+
+A **module** is `cue.mod/module.cue` (`path`, `description`,
+`languageVersion`, `deps`). A **package** is still the import unit.
+Each `files[]` entry may include `source` (the file text). Each
+definition may include `line` (1-based) so a host can jump from a
+card into that listing.
+
+## URLs
+
+Default package URLs are `/packages/<importPath>/`. Default module
+URLs are `/modules/<modulePath>/`.
+
+| Helper | Result |
+|--------|--------|
+| `packageHref(importPath)` | `/packages/<importPath>/` |
+| `moduleHref(modulePath)` | `/modules/<modulePath>/` |
+| `definitionAnchor(name)` | `#Name` without the leading `#` |
+| `definitionHref(importPath, name)` | package URL plus `#Name` |
+| `packageAnchor(importPath)` | heading id for a package |
+| `fileAnchor(path)` | heading id for a source file |
+| `fileLineAnchor(path, line)` | line id in the embedded listing (`…-L12`), or `…-source` if no line |
+
+A host that uses other routes passes `hrefFor` and `moduleHrefFor`:
+
+```ts
+const hrefFor: HrefFor = (importPath) => `/schema/${importPath}/`
+const moduleHrefFor: ModuleHrefFor = (modulePath) => `/schema/module/${modulePath}/`
+```
+
+Thread those into anything that builds a package, module, or
+definition link. The Astro kit takes the same callbacks; see
+[Astro](./astro/).
+
+## Linking CUE text
+
+These are for hosts that render CUE snippets themselves. The Astro
+kit already uses them.
+
+| Helper | Role |
+|--------|------|
+| `findDefinitionRefs(src)` | `#Name` and `alias.#Name` in a snippet (skips strings and `//` comments) |
+| `resolveDefinitionRef(catalog, from, ref)` | Import path that owns that name, if it exists |
+| `linkifyCueParts(text, catalog, pkg, hrefFor)` | Mix of plain text and `{ type: 'link', href }` parts |
+| `splitCueConstraints(cue)` | `int & >=1000` → type `int`, constraints `>=1000` |
+
+## Docstrings
+
+Catalog `doc` fields stay **source strings**. The host renders them.
+
+`splitDocBlocks` is the godoc split: indented lines are CUE, the rest
+is prose.
+
+Prose is a Markdown subset (`renderDocHtml` / `renderDocInline`):
+
+| Helper | Role |
+|--------|------|
+| `splitDocBlocks(text)` | `{ type: 'prose' \| 'code', text }` blocks |
+| `renderDocHtml(text, catalog, pkg, hrefFor)` | Paragraphs, lists, emphasis; `` `#Name` `` links |
+| `renderDocInline(text, catalog, pkg, hrefFor)` | Same inline markup, no `<p>` / lists (field cells) |
+
+`` `#Name` `` and `` `alias.#Name` `` use `linkifyCueParts`. Do not
+put site URLs in schema comments.
+
+The Astro kit’s `DocText` already calls these. Use the helpers if you
+render docs yourself.
