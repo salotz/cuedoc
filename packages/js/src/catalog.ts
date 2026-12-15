@@ -36,6 +36,7 @@ export type Package = {
 export type File = {
 	path: string
 	doc?: string
+	source?: string
 	examples?: Example[]
 }
 
@@ -50,6 +51,7 @@ export type Definition = {
 	kind: string
 	cue: string
 	file?: string
+	line?: number
 	fields?: Field[]
 	examples?: Example[]
 }
@@ -196,6 +198,7 @@ export function definitionHref(importPath: string, name: string, hrefFor: HrefFo
 export type FileSection = {
 	path: string
 	doc?: string
+	source?: string
 	examples?: Example[]
 	definitions: Definition[]
 }
@@ -212,6 +215,15 @@ export function fileAnchor(path: string): string {
 	return `file-${slug || 'source'}`
 }
 
+/** Id for a line in an embedded source listing, or the listing itself. */
+export function fileLineAnchor(path: string, line?: number): string {
+	const base = fileAnchor(path)
+	if (!line || line < 1) {
+		return `${base}-source`
+	}
+	return `${base}-L${line}`
+}
+
 /** Group definitions under catalog files, then any leftover paths. */
 export function fileSections(pkg: Package): FileSection[] {
 	const files = pkg.files ?? []
@@ -223,6 +235,7 @@ export function fileSections(pkg: Package): FileSection[] {
 		out.push({
 			path: file.path,
 			doc: file.doc,
+			source: file.source,
 			examples: file.examples,
 			definitions: defs.filter((def) => def.file === file.path),
 		})

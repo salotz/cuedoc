@@ -19,3 +19,6 @@ Agents do not start or restart the daemon unless asked.
 `.generated/catalog.json` via [`scripts/extract-catalog`](../scripts/extract-catalog).
 User guide pages are authored under
 [`src/content/docs/docs/`](../src/content/docs/docs/) (Markdoc).
+
+Production is [https://cuedoc.salotz.info](https://cuedoc.salotz.info).
+See [deploy.md](./deploy.md) for GitHub Pages and DNS.

@@ -15,6 +15,7 @@ export {
 	definitionAnchor,
 	definitionHref,
 	fileAnchor,
+	fileLineAnchor,
 	fileSections,
 	findDefinitionRefs,
 	resolveDefinitionRef,

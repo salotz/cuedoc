@@ -58,7 +58,7 @@ export function packageHeadings(pkg: Package) {
 	])
 }
 
-/** Astro `base`, always a trailing slash (`/` or `/cuedoc/`). */
+/** Astro `base`, always a trailing slash. */
 export function siteRoot(): string {
 	return import.meta.env.BASE_URL
 }

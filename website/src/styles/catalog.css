@@ -241,6 +241,69 @@
 	color: var(--sl-color-gray-3);
 }
 
+.cuedoc-catalog .def-card a.file {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+	text-decoration-color: var(--sl-color-hairline);
+}
+
+.cuedoc-catalog .def-card a.file:hover {
+	color: var(--sl-color-text-accent);
+	text-decoration-color: currentColor;
+}
+
+.cuedoc-catalog .file-source {
+	margin: 0.35rem 0 1rem;
+}
+
+.cuedoc-catalog .file-source summary {
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+	list-style: none;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.35rem;
+	background: var(--sl-color-bg-nav);
+	color: var(--sl-color-text);
+	padding: 0.15rem 0.55rem;
+	font-size: var(--sl-text-xs);
+	font-weight: 600;
+}
+
+.cuedoc-catalog .file-source summary::-webkit-details-marker {
+	display: none;
+}
+
+.cuedoc-catalog .file-source[open] summary {
+	margin-bottom: 0.5rem;
+}
+
+.cuedoc-catalog .file-source pre {
+	counter-reset: cuedoc-line;
+	margin: 0.5rem 0 0;
+}
+
+.cuedoc-catalog .file-source .line::before {
+	content: counter(cuedoc-line);
+	counter-increment: cuedoc-line;
+	display: inline-block;
+	width: 2.5rem;
+	margin-right: 1rem;
+	text-align: right;
+	color: var(--sl-color-gray-3);
+	user-select: none;
+}
+
+.cuedoc-catalog .file-source .line {
+	scroll-margin-top: calc(var(--sl-nav-height, 3.5rem) + 0.75rem);
+}
+
+.cuedoc-catalog .file-source .line:target {
+	background: color-mix(in srgb, var(--sl-color-accent) 22%, transparent);
+	box-shadow: inset 3px 0 0 var(--sl-color-accent);
+}
+
 .cuedoc-catalog .def-card h3,
 .cuedoc-catalog .example figcaption,
 .cuedoc-catalog .imports h2,

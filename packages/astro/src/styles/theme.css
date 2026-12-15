@@ -248,6 +248,74 @@ a.cue-def:hover {
 	gap: 0.75rem;
 }
 
+.def-card .file {
+	margin-left: auto;
+	font-size: 0.75rem;
+	color: var(--cuedoc-muted);
+}
+
+.def-card a.file {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+	text-decoration-color: var(--cuedoc-line);
+}
+
+.def-card a.file:hover {
+	color: var(--cuedoc-accent);
+	text-decoration-color: currentColor;
+}
+
+.file-source {
+	margin: 0.35rem 0 1rem;
+}
+
+.file-source summary {
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+	list-style: none;
+	border: 1px solid var(--cuedoc-line);
+	border-radius: 4px;
+	background: var(--cuedoc-card);
+	color: var(--cuedoc-fg);
+	padding: 0.15rem 0.55rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.file-source summary::-webkit-details-marker {
+	display: none;
+}
+
+.file-source[open] summary {
+	margin-bottom: 0.5rem;
+}
+
+.file-source pre {
+	counter-reset: cuedoc-line;
+}
+
+.file-source .line::before {
+	content: counter(cuedoc-line);
+	counter-increment: cuedoc-line;
+	display: inline-block;
+	width: 2.5rem;
+	margin-right: 1rem;
+	text-align: right;
+	color: var(--cuedoc-muted);
+	user-select: none;
+}
+
+.file-source .line {
+	scroll-margin-top: 4.5rem;
+}
+
+.file-source .line:target {
+	background: color-mix(in srgb, var(--cuedoc-accent) 14%, transparent);
+	box-shadow: inset 3px 0 0 var(--cuedoc-accent);
+}
+
 .def-card h2,
 .example figcaption,
 .imports h2 {

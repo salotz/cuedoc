@@ -9,6 +9,7 @@ import {
 	splitCueConstraints,
 	docSummary,
 	fileAnchor,
+	fileLineAnchor,
 	fileSections,
 	fieldLeafKind,
 	fieldMapKind,
@@ -91,7 +92,7 @@ test('fileSections groups definitions under catalog files', () => {
 		importPath: 'example.com/isbn',
 		module: 'example.com/isbn',
 		name: 'isbn',
-		files: [{ path: 'isbn10.cue', doc: 'Ten-digit ISBN identifiers.' }],
+		files: [{ path: 'isbn10.cue', doc: 'Ten-digit ISBN identifiers.', source: 'package isbn\n' }],
 		definitions: [
 			{ name: '#ISBN10', kind: 'string', cue: '', file: 'isbn10.cue' },
 			{ name: '#ISBN', kind: 'string', cue: '', file: 'isbn.cue' },
@@ -100,8 +101,12 @@ test('fileSections groups definitions under catalog files', () => {
 	const sections = fileSections(pkg)
 	assert.equal(sections[0]?.path, 'isbn10.cue')
 	assert.equal(sections[0]?.definitions[0]?.name, '#ISBN10')
+	assert.equal(sections[0]?.source, 'package isbn\n')
 	assert.equal(sections[1]?.path, 'isbn.cue')
 	assert.equal(fileAnchor('isbn10.cue'), 'file-isbn10-cue')
+	assert.equal(fileLineAnchor('isbn10.cue', 12), 'file-isbn10-cue-L12')
+	assert.equal(fileLineAnchor('isbn10.cue'), 'file-isbn10-cue-source')
+	assert.equal(fileLineAnchor('isbn10.cue', 0), 'file-isbn10-cue-source')
 })
 
 test('finds local and qualified definition names', () => {

@@ -115,7 +115,7 @@ function watchCueCatalog() {
 	}
 }
 
-const pagesSite = process.env.ASTRO_SITE || undefined
+const pagesSite = process.env.ASTRO_SITE || 'https://cuedoc.salotz.info'
 const pagesBase = process.env.ASTRO_BASE || '/'
 
 export default defineConfig({

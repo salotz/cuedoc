@@ -44,9 +44,22 @@ func TestModulesBasic(t *testing.T) {
 	if pointFile.Doc == "" {
 		t.Fatal("expected point.cue file doc")
 	}
+	if !strings.Contains(pointFile.Source, "#Point") {
+		t.Fatalf("point.cue source missing #Point:\n%s", pointFile.Source)
+	}
 	point := findDef(t, pkg.Definitions, "#Point")
 	if point.Kind != "struct" {
 		t.Fatalf("#Point kind: %s", point.Kind)
+	}
+	if point.Line < 1 {
+		t.Fatal("expected #Point line")
+	}
+	srcLines := strings.Split(strings.ReplaceAll(pointFile.Source, "\r\n", "\n"), "\n")
+	if point.Line > len(srcLines) {
+		t.Fatalf("#Point line %d past end of source (%d lines)", point.Line, len(srcLines))
+	}
+	if !strings.Contains(srcLines[point.Line-1], "#Point") {
+		t.Fatalf("#Point line %d: %q", point.Line, srcLines[point.Line-1])
 	}
 	if len(point.Fields) < 2 {
 		t.Fatalf("#Point fields: %#v", point.Fields)
@@ -85,6 +98,10 @@ func TestModulesExamples(t *testing.T) {
 	schema := findPkg(t, cat.Packages, "salotz.info/cuedoc")
 	if hasImport(schema.Imports, "example.com/isbn") {
 		t.Fatalf("cuedoc must not import example schemas: %#v", schema.Imports)
+	}
+	schemaFile := findFile(t, schema.Files, "cuedoc.cue")
+	if !strings.Contains(schemaFile.Source, "#Cuedoc") {
+		t.Fatalf("cuedoc.cue source missing #Cuedoc:\n%s", schemaFile.Source)
 	}
 	cuedoc := findDef(t, schema.Definitions, "#Cuedoc")
 	if strings.Contains(cuedoc.Cue, "Named fixtures") || strings.Contains(cuedoc.Cue, "//") {

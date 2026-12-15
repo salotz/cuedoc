@@ -211,6 +211,7 @@ func packageFromInstance(ctx *cue.Context, moduleRoot string, inst *build.Instan
 		pkg.Examples = examplesFromCuedoc(cuedocField)
 		attachFileExamples(&pkg, fileExamplesByStem(cuedocField))
 	}
+	fillFileSources(inst.Dir, &pkg)
 	sort.Slice(pkg.Definitions, func(i, j int) bool {
 		return pkg.Definitions[i].Name < pkg.Definitions[j].Name
 	})
@@ -231,6 +232,7 @@ func definitionFrom(sel cue.Selector, v cue.Value, instDir string) catalog.Defin
 		Kind: kindName(v),
 		Cue:  cueSrc(v),
 		File: valueRelFile(instDir, v),
+		Line: valueLine(v),
 	}
 	if !strings.HasPrefix(def.Name, "#") {
 		def.Name = "#" + def.Name
@@ -288,6 +290,29 @@ func fileExamplesByStem(v cue.Value) map[string][]catalog.Example {
 		out[stem] = examplesFrom(ex)
 	}
 	return out
+}
+
+func fillFileSources(instDir string, pkg *catalog.Package) {
+	seen := map[string]int{}
+	for i := range pkg.Files {
+		seen[pkg.Files[i].Path] = i
+		if pkg.Files[i].Source == "" && pkg.Files[i].Path != "" {
+			pkg.Files[i].Source = readCueSource(filepath.Join(instDir, pkg.Files[i].Path))
+		}
+	}
+	for _, def := range pkg.Definitions {
+		if def.File == "" {
+			continue
+		}
+		if _, ok := seen[def.File]; ok {
+			continue
+		}
+		pkg.Files = append(pkg.Files, catalog.File{
+			Path:   def.File,
+			Source: readCueSource(filepath.Join(instDir, def.File)),
+		})
+		seen[def.File] = len(pkg.Files) - 1
+	}
 }
 
 func attachFileExamples(pkg *catalog.Package, byStem map[string][]catalog.Example) {
@@ -451,8 +476,9 @@ func schemaFiles(inst *build.Instance) []catalog.File {
 			continue
 		}
 		out = append(out, catalog.File{
-			Path: path,
-			Doc:  fileCommentDoc(f),
+			Path:   path,
+			Doc:    fileCommentDoc(f),
+			Source: readCueSource(f.Filename),
 		})
 	}
 	return out
@@ -494,6 +520,25 @@ func valueRelFile(instDir string, v cue.Value) string {
 		return ""
 	}
 	return relCuePath(instDir, n.Pos().Filename())
+}
+
+func valueLine(v cue.Value) int {
+	n := v.Source()
+	if n == nil {
+		return 0
+	}
+	return n.Pos().Line()
+}
+
+func readCueSource(filename string) string {
+	if filename == "" || filename == "-" {
+		return ""
+	}
+	b, err := os.ReadFile(filename)
+	if err != nil {
+		return ""
+	}
+	return string(b)
 }
 
 func relCuePath(instDir, filename string) string {

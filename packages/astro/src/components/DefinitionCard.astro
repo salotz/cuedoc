@@ -5,6 +5,7 @@ import {
 	definitionHref,
 	fieldLeafKind,
 	fieldMapKind,
+	fileLineAnchor,
 	packageHref as defaultHref,
 	type Catalog,
 	type Definition,
@@ -49,9 +50,13 @@ const examples = def.examples ?? []
 		</h3>
 		<span class="kind">{def.kind}</span>
 		{def.file && (
-			<span class="file">
+			<a
+				class="file"
+				href={`#${fileLineAnchor(def.file, def.line)}`}
+				title={def.line ? `View source at line ${def.line}` : 'View source'}
+			>
 				<code>{def.file}</code>
-			</span>
+			</a>
 		)}
 	</header>
 	{def.doc && <DocText text={def.doc} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />}

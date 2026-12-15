@@ -1,0 +1,61 @@
+---
+import { Code } from 'astro:components'
+import { fileAnchor } from 'cuedoc'
+
+interface Props {
+	path: string
+	source: string
+}
+
+const { path, source } = Astro.props
+const prefix = fileAnchor(path)
+
+const lineIds = {
+	name: 'cuedoc-source-line-ids',
+	line(node: { properties?: Record<string, unknown> }, line: number) {
+		node.properties = node.properties ?? {}
+		node.properties.id = `${prefix}-L${line}`
+	},
+}
+---
+
+{
+	source && (
+		<details class="file-source" id={`${prefix}-source`}>
+			<summary>View source</summary>
+			<Code
+				code={source}
+				lang="cue"
+				theme="github-light"
+				wrap={false}
+				class="file-source-code"
+				transformers={[lineIds]}
+			/>
+		</details>
+	)
+}
+
+<script>
+	function revealCuedocSourceTarget() {
+		const id = decodeURIComponent(location.hash.replace(/^#/, ''))
+		if (!id) {
+			return
+		}
+		const el = document.getElementById(id)
+		if (!el) {
+			return
+		}
+		const details =
+			el instanceof HTMLDetailsElement && el.classList.contains('file-source')
+				? el
+				: el.closest('details.file-source')
+		if (!(details instanceof HTMLDetailsElement)) {
+			return
+		}
+		details.open = true
+		el.scrollIntoView({ block: 'center', inline: 'nearest' })
+	}
+
+	revealCuedocSourceTarget()
+	window.addEventListener('hashchange', revealCuedocSourceTarget)
+</script>

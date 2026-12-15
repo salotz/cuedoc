@@ -38,10 +38,9 @@ jobs:
       - name: Example site build
         working-directory: website
         env:
-          ASTRO_SITE: https://salotz.github.io
-          ASTRO_BASE: /cuedoc/
+          ASTRO_SITE: https://cuedoc.salotz.info
+          ASTRO_BASE: /
         run: |
           set -eu
           npm ci
           npm run build
-          sh ../.github/scripts/check-pages-base dist

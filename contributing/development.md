@@ -51,20 +51,18 @@ Pitchfork namespace: `personal.cuedoc.main`.
 ## CI, Pages, and release
 
 Workflows live in [`.github/workflows/`](../.github/workflows/).
-They need the GitHub repo `salotz/cuedoc` (not created yet).
+GitHub repo: [`salotz/cuedoc`](https://github.com/salotz/cuedoc).
 
 | Workflow | When | What |
 |----------|------|------|
-| `ci.yml` | push/PR | `go test` / `go vet`, catalog `node --test`, `website` build with Pages `base` |
+| `ci.yml` | push/PR | `go test` / `go vet`, catalog `node --test`, `website` build |
 | `pages.yml` | push to `main` | Deploy `website/dist` to GitHub Pages |
 | `release.yml` | tag `vB.R.G` | linux-x64 `cuedoc` archive, GitHub Release, packslip sign |
 
-Live docs URL (project Pages, no custom domain):
-[https://salotz.github.io/cuedoc/](https://salotz.github.io/cuedoc/).
-Astro `base` is `/cuedoc/` only when `ASTRO_BASE` is set (CI). Local
-preview stays at `/`.
-
-Once, in the GitHub repo: **Settings → Pages → Source: GitHub Actions**.
+Live docs: [https://cuedoc.salotz.info](https://cuedoc.salotz.info).
+CI sets `ASTRO_SITE` / `ASTRO_BASE=/` to match that host. Local preview
+is the same root path. Operator steps (Pages source, custom domain, DNS):
+[website/contributing/deploy.md](../website/contributing/deploy.md).
 
 Packslip signing stays in `release.yml` (OIDC identity is the workflow
 path). After the first green tag:

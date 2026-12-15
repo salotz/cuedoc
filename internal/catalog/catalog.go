@@ -46,6 +46,7 @@ type Package struct {
 type File struct {
 	Path     string    `json:"path"`
 	Doc      string    `json:"doc,omitempty"`
+	Source   string    `json:"source,omitempty"`
 	Examples []Example `json:"examples,omitempty"`
 }
 
@@ -62,6 +63,7 @@ type Definition struct {
 	Kind     string    `json:"kind"`
 	Cue      string    `json:"cue"`
 	File     string    `json:"file,omitempty"`
+	Line     int       `json:"line,omitempty"`
 	Fields   []Field   `json:"fields,omitempty"`
 	Examples []Example `json:"examples,omitempty"`
 }

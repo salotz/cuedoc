@@ -44,6 +44,9 @@ const mod = moduleByPath(catalog, 'example.com/library')
 
 A **module** is `cue.mod/module.cue` (`path`, `description`,
 `languageVersion`, `deps`). A **package** is still the import unit.
+Each `files[]` entry may include `source` (the file text). Each
+definition may include `line` (1-based) so a host can jump from a
+card into that listing.
 
 ## URLs
 
@@ -57,6 +60,8 @@ URLs are `/modules/<modulePath>/`.
 | `definitionAnchor(name)` | `#Name` without the leading `#` |
 | `definitionHref(importPath, name)` | package URL plus `#Name` |
 | `packageAnchor(importPath)` | heading id for a package |
+| `fileAnchor(path)` | heading id for a source file |
+| `fileLineAnchor(path, line)` | line id in the embedded listing (`…-L12`), or `…-source` if no line |
 
 A host that uses other routes passes `hrefFor` and `moduleHrefFor`:
 

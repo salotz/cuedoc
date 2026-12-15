@@ -14,9 +14,9 @@ See [contributing/development.md](./contributing/development.md).
 | `/schema/module/salotz.info/cuedoc/` | Authoring schema module |
 | `/examples/module/example.com/…/` | Dogfood modules (`isbn`, `library`) |
 
-GitHub Pages (after CI):
-[https://salotz.github.io/cuedoc/](https://salotz.github.io/cuedoc/).
-Local preview does not use the `/cuedoc/` prefix.
+Production:
+[https://cuedoc.salotz.info](https://cuedoc.salotz.info).
+Local preview is the same root path on [http://127.0.0.1:61030/](http://127.0.0.1:61030/).
 
 Catalog JSON is generated from [`../schema/`](../schema/) and
 [`../examples/`](../examples/) by the parent extractor. Schema sources

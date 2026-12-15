@@ -13,6 +13,7 @@ import {
 import DefinitionCard from '../components/DefinitionCard.astro'
 import DocText from '../components/DocText.astro'
 import ExampleBlock from '../components/ExampleBlock.astro'
+import FileSource from '../components/FileSource.astro'
 import ImportList from '../components/ImportList.astro'
 
 interface Props {
@@ -88,6 +89,7 @@ const packageOrphans = (pkg.examples ?? []).filter((example) => !attached.has(ex
 				{section.doc && (
 					<DocText text={section.doc} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
 				)}
+				{section.source && <FileSource path={section.path} source={section.source} />}
 				{section.definitions.map((def) => (
 					<DefinitionCard def={def} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />
 				))}
