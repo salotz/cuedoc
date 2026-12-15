@@ -2,12 +2,19 @@
 
 # Namespace is the yerk replica id (personal/cuedoc/main) with "/" as ".".
 # Do not use the inner folder name "website" as the namespace.
+#
+# Preview: https://dev.personal-cuedoc-main.localhost/
+# Register once on the host (git root, not this folder):
+#   pitchfork config add ./pitchfork.toml --dir "$(git rev-parse --show-toplevel)" \
+#     --namespace personal.cuedoc.main --label personal-cuedoc-main
 
 namespace = "personal.cuedoc.main"
 
 [daemons.dev]
-run = "npm run dev -- --host 127.0.0.1 --port $PORT"
+dir = "website"
 mise = true
+run = "npm run dev -- --host 127.0.0.1 --port $PORT"
+proxy = "dev"
 # Host reservation: 61030-61039.
 # Catalog: ~/.bimker/lib/configs/yerk/ports.toml
 port = { expect = [61030], bump = 9 }

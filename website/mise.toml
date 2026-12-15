@@ -2,7 +2,8 @@
 
 [tools]
 node = "24.20.0"
-pitchfork = "2.36.0"
+# pitchfork: host mise. Do not pin — project CLI vs host supervisor mismatch.
+
 
 [env]
 NPM_CONFIG_CACHE = "{{config_root}}/.local/npm-cache"
