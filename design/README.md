@@ -11,5 +11,8 @@ Durable goals and decisions for **cuedoc** (`salotz.cuedoc`).
 - [decisions/0001-json-catalog.md](./decisions/0001-json-catalog.md)
 - [decisions/0002-npm-packages.md](./decisions/0002-npm-packages.md)
 - [decisions/0003-cuedoc-schema.md](./decisions/0003-cuedoc-schema.md)
+- [decisions/0004-growth-versioning.md](./decisions/0004-growth-versioning.md)
+- [decisions/0005-packslip-releases.md](./decisions/0005-packslip-releases.md)
+- [decisions/0006-js-git-releases.md](./decisions/0006-js-git-releases.md)
 
 Working Q&A stays in [`.agents/plans/`](../.agents/plans/) until promoted here.

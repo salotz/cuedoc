@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "description": "JSON catalog types and helpers for cuedoc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/salotz/cuedoc.git",
+    "directory": "packages/js"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./package.json": "./package.json"

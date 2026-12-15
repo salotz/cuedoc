@@ -3,6 +3,10 @@
 [tools]
 go = "1.25.5"
 node = "24.20.0"
+# packslip CLI for `mise run packslip:pin` only (1.12+ has `pin` / `verify --pin`).
+# Signer fingerprint file — not release lists, not `.well-known/`.
+# Distinct from consumer install `packslip:github.com/salotz/cuedoc`.
+packslip = "1.12.0"
 
 [env]
 GOPATH = "{{config_root}}/.local/go"
@@ -23,10 +27,50 @@ run = "go mod download"
 description = "Run Go tests"
 run = "go test ./..."
 
+[tasks.check]
+description = "Tests + go vet"
+run = "go test ./... && go vet ./..."
+
 [tasks.build]
-description = "Build cuedoc into .local/bin/cuedoc"
+description = "Build cuedoc into .local/bin/cuedoc (stamps version from tag/env)"
+run = "sh .tasks/build-cuedoc"
+
+[tasks."build:plain"]
+description = "Build without version ldflags (raw go build)"
 run = "mkdir -p .local/bin && go build -o .local/bin/cuedoc ./cmd/cuedoc"
+
+[tasks.install]
+description = "Build and place cuedoc on the mise-managed PATH (.local/bin)"
+depends = ["build"]
 
 [tasks.extract]
 description = "Write example catalog JSON for the website"
 run = "sh website/scripts/extract-catalog"
+
+# Growth Versioning (B.R.G) — ADR 0004. Longer logic in .tasks/version-bump.
+# Invoke: mise run version-show | mise run version-bump -- growth [--tag]
+[tasks.version-show]
+description = "Show latest product version tag (B.R.G)"
+run = "sh .tasks/version-bump show"
+
+[tasks.version-bump]
+description = "Bump B.R.G (growth|regression|breakage); optional --write/--tag/--push"
+usage = '''
+arg "<part>" help="Which B.R.G part to increment (RFC names preferred)" {
+  choices "growth" "regression" "breakage" "g" "r" "b" "patch" "minor" "major"
+}
+flag "--write" help="Set packages/js and packages/astro version to next B.R.G"
+flag "--tag" help="Create annotated tag vB.R.G on HEAD"
+flag "--push" help="Push the tag to origin (implies --tag)"
+flag "--force" help="Allow --tag on a dirty worktree"
+'''
+run = "sh .tasks/version-bump bump"
+
+[tasks."packslip:pin"]
+description = "Write .config/packslip_signer_fingerprint.str from a trusted packslip bundle"
+usage = '''
+arg "<tag>" help="Release tag vB.R.G (default: latest git tag)" default=""
+flag "--bundle <path>" help="Local packslip.sigstore.json instead of downloading"
+flag "--force" help="Overwrite when the committed pin differs"
+'''
+run = "sh .tasks/packslip-pin"

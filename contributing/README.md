@@ -4,7 +4,7 @@ Maintainer process for **cuedoc** (`salotz.cuedoc`).
 
 ## Documents
 
-- [development.md](./development.md): bootstrap, CI, layout
+- [development.md](./development.md): bootstrap, version bump, CI, release cut
 - [Docs](../website/src/content/docs/docs/): using the CLI and JS packages (not this tree)
 
 ## Control plane

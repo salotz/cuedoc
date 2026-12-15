@@ -8,10 +8,12 @@ catalog. A site renders that catalog; this repo’s [`website/`](website/)
 is the first one.
 
 **Users:** [docs](website/src/content/docs/docs/) (install, tutorial, CLI, authoring, Astro host).
-Releases: [CHANGELOG.md](CHANGELOG.md).
+Releases: [CHANGELOG.md](CHANGELOG.md). Product versions are Growth
+Versioning `B.R.G` ([ADR 0004](design/decisions/0004-growth-versioning.md)).
 
-There is no npm registry package. The CLI is a binary. JavaScript
-libraries are installed from this git repo
+There is no npm registry package. The CLI is a binary (mise packslip
+after the first tagged release). JavaScript libraries are installed
+from this git repo
 ([install](website/src/content/docs/docs/getting-started/install.mdoc)).
 
 ## Layout
@@ -33,6 +35,7 @@ sh .bootstrap/host-tool-check
 mise install && mise run preload
 mise run test
 mise run extract
+mise run build          # → .local/bin/cuedoc
 ```
 
 Site: from [`website/`](website/), `mise run build` or `mise run dev`.

@@ -16,7 +16,8 @@ Note that the `cue` functionality uses the `cuelang.org/go` library linked into 
 
 ### `mise` / `packslip`
 
-This is the smoothest path to installation.
+This is the smoothest path to installation after a tagged
+`vB.R.G` GitHub Release exists.
 
 The CLI is packaged with [packslip](https://packslip.dev/) which is best consumed through [`mise`](https://mise.jdx.dev/).
 
@@ -24,6 +25,11 @@ The CLI is packaged with [packslip](https://packslip.dev/) which is best consume
 mise use -g packslip:github.com/salotz/cuedoc
 cuedoc -h
 ```
+
+Releases are signed with GitHub Actions identity
+(`.github/workflows/release.yml`). After the first trusted release,
+the signer fingerprint is committed as
+`.config/packslip_signer_fingerprint.str` (`mise run packslip:pin`).
 
 ### Direct Download
 
@@ -38,10 +44,23 @@ go install github.com/salotz/cuedoc/cmd/cuedoc@main
 
 ## JavaScript libraries
 
-We do not provide an `npm` package.
-You should install directly from this git repository.
+We do not publish to the npm registry.
+Install from this git repository. Both packages share the CLI’s
+`vB.R.G` tag.
 
-If you want the astro components be sure to install that as well.
+Pin a release (npm; pnpm accepts the same `::` form). Use the **same**
+tag for both:
+
+```json {% title="package.json" %}
+{
+  "dependencies": {
+    "cuedoc": "github:salotz/cuedoc#v0.0.1::path:packages/js",
+    "cuedoc-astro": "github:salotz/cuedoc#v0.0.1::path:packages/astro"
+  }
+}
+```
+
+Default branch (moves with `main`):
 
 ```json {% title="package.json" %}
 {

@@ -32,6 +32,9 @@ jobs:
       - name: Go vet
         run: mise exec -- go vet ./...
 
+      - name: Stamped build
+        run: mise exec -- sh .tasks/build-cuedoc /tmp/cuedoc
+
       - name: Catalog unit tests
         run: mise exec -- node --test packages/js/src/catalog.test.ts packages/js/src/doc.test.ts
 

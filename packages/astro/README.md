@@ -4,6 +4,7 @@ Astro layout, catalog views, and default theme for a cuedoc JSON
 catalog. Peers on [`cuedoc`](../js/) and Astro 7.
 
 Installed from **git**, not the npm registry.
+Same product tag as the CLI (`#vB.R.G::path:packages/astro`).
 See [install](../../website/src/content/docs/docs/getting-started/install.mdoc),
 [Astro reference](../../website/src/content/docs/docs/reference/astro.mdoc), and
 [host an Astro site](../../website/src/content/docs/docs/guides/host-an-astro-site.mdoc).

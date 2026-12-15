@@ -1,4 +1,4 @@
-# Release pipeline: on vB.R.G tags (Growth Versioning).
+# Release pipeline: on vB.R.G tags (Growth Versioning, ADR 0004).
 # Builds a stamped linux/amd64 archive, GitHub Release assets, then a
 # signed packslip bundle (https://packslip.dev/) for mise installers.
 #
@@ -62,15 +62,16 @@ jobs:
 
       - name: Build linux/amd64 archive
         env:
+          CUEDOC_VERSION: ${{ steps.ver.outputs.version }}
+          CUEDOC_COMMIT: ${{ github.sha }}
           CGO_ENABLED: "0"
         run: |
           set -eu
           mkdir -p dist
+          export CUEDOC_COMMIT="$(printf '%s' "$CUEDOC_COMMIT" | cut -c1-7)"
           stem="${{ steps.ver.outputs.artifact_stem }}"
           GOOS=linux GOARCH=amd64 \
-            mise exec -- go build \
-              -ldflags "-X github.com/salotz/cuedoc/internal/version.Version=${{ steps.ver.outputs.version }}" \
-              -o "dist/${stem}.bin" ./cmd/cuedoc
+            mise exec -- sh .tasks/build-cuedoc "dist/${stem}.bin"
           # Archive root = bare `cuedoc` (Go CLI packslip recipe).
           cp "dist/${stem}.bin" dist/cuedoc
           tar -C dist -czf "dist/${stem}.tar.gz" cuedoc
@@ -80,6 +81,7 @@ jobs:
             sha256sum "${stem}.bin" "${stem}.tar.gz" \
               > "cuedoc-${{ steps.ver.outputs.version }}_SHA256SUMS"
           )
+          "./dist/${stem}.bin" -version
 
       - name: Publish GitHub Release assets
         uses: softprops/action-gh-release@v2

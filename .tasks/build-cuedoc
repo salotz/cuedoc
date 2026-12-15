@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+# Build cuedoc with version ldflags (ADR 0004).
+#
+# Usage:
+#   sh .tasks/build-cuedoc [output-path]
+#   CUEDOC_VERSION=1.2.3 sh .tasks/build-cuedoc /tmp/cuedoc
+#
+# Default output: .local/bin/cuedoc (dev) — override with arg or CUEDOC_OUT.
+
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$root"
+
+out="${1:-${CUEDOC_OUT:-.local/bin/cuedoc}}"
+mkdir -p "$(dirname "$out")"
+
+ldflags=$(sh "$root/.tasks/go-ldflags")
+# shellcheck disable=SC2086
+go build -ldflags "$ldflags" -o "$out" ./cmd/cuedoc
+
+if [ "${CUEDOC_BUILD_QUIET:-}" != 1 ]; then
+	printf 'built %s\n' "$out" >&2
+	if [ -x "$out" ]; then
+		"$out" -version >&2 || true
+	fi
+fi

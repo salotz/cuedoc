@@ -40,6 +40,7 @@ No npm registry. Example site in `website/` before any other consumer.
 sh .bootstrap/host-tool-check
 mise install && mise run preload
 mise run test
+mise run version-show
 ```
 
 Prefer `mise run` / `mise exec` so pins apply without shell activation.
