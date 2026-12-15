@@ -6,8 +6,10 @@ import {
 	examplePackages,
 	loadSiteCatalog,
 	packageHeadings,
+	siteFileSourceHref,
 	siteModuleHref,
 	sitePackageHref,
+	sitePackageSourceHref,
 } from '../../catalog.ts'
 
 export function getStaticPaths() {
@@ -40,6 +42,8 @@ const headings = packageHeadings(pkg)
 			pkg={pkg}
 			hrefFor={sitePackageHref}
 			moduleHrefFor={siteModuleHref}
+			sourceHref={sitePackageSourceHref(pkg)}
+			fileSourceHref={(path) => siteFileSourceHref(pkg, path)}
 		/>
 	</div>
 </CatalogShell>

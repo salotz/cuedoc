@@ -40,8 +40,12 @@ during load; there is no fetch from a CUE registry.
 ## Output
 
 Indented JSON, HTML characters not escaped. Schema of the document:
-packages, imports, definitions, fields, examples. Sites should
-`parseCatalog` rather than hand-roll the shape.
+modules (metadata plus the downloadable `.cue` tree), packages,
+imports, definitions, fields, examples. Sites should `parseCatalog`
+rather than hand-roll the shape.
+
+The CLI writes only that JSON. Module zip downloads are assembled
+later from `modules[].files` (the Astro kit does it in the browser).
 
 ## Exit status
 

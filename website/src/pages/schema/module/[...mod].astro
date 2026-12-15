@@ -5,7 +5,10 @@ import CatalogShell from '../../../layouts/CatalogShell.astro'
 import {
 	loadSiteCatalog,
 	productModules,
+	siteModuleDownloadHref,
+	siteModuleDownloadZip,
 	siteModuleHref,
+	siteModuleSourceHref,
 	sitePackageHref,
 } from '../../../catalog.ts'
 
@@ -37,6 +40,9 @@ if (!mod) {
 			mod={mod}
 			hrefFor={sitePackageHref}
 			moduleHrefFor={siteModuleHref}
+			sourceHref={siteModuleSourceHref(mod.path)}
+			downloadHref={siteModuleDownloadHref(mod.path)}
+			downloadZip={siteModuleDownloadZip(mod.path)}
 		/>
 	</div>
 </CatalogShell>

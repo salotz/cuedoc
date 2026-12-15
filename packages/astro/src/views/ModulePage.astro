@@ -13,12 +13,20 @@ import {
 	type ModuleHrefFor,
 } from 'cuedoc'
 import DocText from '../components/DocText.astro'
+import ModuleDownload from '../components/ModuleDownload.astro'
+import OffsiteLink from '../components/OffsiteLink.astro'
 
 interface Props {
 	catalog: Catalog
 	mod: CatalogModule
 	hrefFor?: HrefFor
 	moduleHrefFor?: ModuleHrefFor
+	/** GitHub (or other) folder for this module. Hidden when omitted. */
+	sourceHref?: string
+	/** Download URL. Hidden when omitted (and `downloadZip` is not set). */
+	downloadHref?: string
+	/** Catalog zip download. Hosts must opt in; files alone do not show a button. */
+	downloadZip?: boolean
 }
 
 const {
@@ -26,6 +34,9 @@ const {
 	mod,
 	hrefFor = defaultHref,
 	moduleHrefFor = defaultModuleHref,
+	sourceHref,
+	downloadHref,
+	downloadZip = false,
 } = Astro.props
 const packages = packagesInModule(catalog, mod.path)
 const ctxPkg = packages.find((pkg) => pkg.importPath === mod.path) ?? packages[0]
@@ -40,7 +51,7 @@ const deps = (mod.deps ?? []).map((dep) => {
 })
 ---
 
-<p class="pkg-meta">
+<div class="pkg-meta">
 	<span class="pkg-meta-item">
 		<span class="pkg-meta-label">module</span>
 		<code>{mod.path}</code>
@@ -53,7 +64,19 @@ const deps = (mod.deps ?? []).map((dep) => {
 			</span>
 		)
 	}
-</p>
+	{
+		(sourceHref || downloadHref || downloadZip) && (
+			<span class="module-links">
+				{sourceHref && (
+					<OffsiteLink class="module-link" href={sourceHref}>
+						Source
+					</OffsiteLink>
+				)}
+				<ModuleDownload mod={mod} href={downloadHref} zip={downloadZip} />
+			</span>
+		)
+	}
+</div>
 <h1><code>{mod.path}</code></h1>
 {
 	mod.description && ctxPkg && (

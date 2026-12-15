@@ -173,6 +173,57 @@
 	text-transform: uppercase;
 }
 
+.cuedoc-catalog .module-links {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+	margin-left: auto;
+}
+
+.cuedoc-catalog a.module-link,
+.cuedoc-catalog .module-link,
+.cuedoc-catalog .module-download {
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 0.35rem;
+	background: var(--sl-color-bg-nav);
+	color: var(--sl-color-text);
+	padding: 0.15rem 0.55rem;
+	font-size: var(--sl-text-xs);
+	font-weight: 600;
+	font-family: inherit;
+	text-decoration: none;
+}
+
+.cuedoc-catalog a.module-link:hover,
+.cuedoc-catalog .module-download:hover {
+	border-color: var(--sl-color-accent);
+	color: var(--sl-color-text-accent);
+}
+
+.cuedoc-catalog .offsite-link {
+	display: inline-flex;
+	align-items: center;
+}
+
+.cuedoc-catalog .offsite-icon {
+	width: 0.75em;
+	height: 0.75em;
+	margin-left: 0.3em;
+	flex-shrink: 0;
+}
+
+.cuedoc-catalog .file-section > h2 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.35rem 0.85rem;
+}
+
 .cuedoc-catalog a {
 	color: var(--sl-color-text-accent);
 }

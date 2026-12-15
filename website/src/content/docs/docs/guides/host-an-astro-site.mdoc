@@ -77,6 +77,13 @@ Package page: `getStaticPaths` from `catalog.packages`, then
 Default links are `/packages/<importPath>/`. If your routes differ,
 pass `hrefFor` on `Layout` and `PackagePage`.
 
+Module and package pages take optional **`sourceHref`** (GitHub
+folder). Package pages also take **`fileSourceHref(path)`** for each
+`.cue` file. **`downloadHref`** / **`downloadZip`** are module-only.
+Omit a prop to hide that control. Off-site links show an external
+icon. The extractor still embeds `modules[].files` for a catalog zip
+when you set `downloadZip`.
+
 ## 4. Theme
 
 Import `cuedoc-astro/theme.css`, then override `--cuedoc-*` on

@@ -27,4 +27,8 @@ Local module dependencies that are also extract roots are bound with an
 write that file.
 
 The site reads `website/.generated/catalog.json` from `schema/` plus
-`examples/`. It does not copy schema sources into `src/`.
+`examples/`. It does not copy schema sources into `src/`. Module pages
+take host `sourceHref` (GitHub folder) and optional download links.
+A catalog zip is available when the host sets `downloadZip`; extract
+embeds `cue.mod/module.cue` and authored `.cue` files on
+`modules[].files`.

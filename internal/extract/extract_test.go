@@ -187,6 +187,14 @@ func TestModulesOverlayDoesNotWriteLocalModule(t *testing.T) {
 		t.Fatalf("#Item: %#v", item)
 	}
 	_ = findPkg(t, cat.Packages, "example.com/core")
+	appMod := findMod(t, cat.Modules, "example.com/app")
+	for _, f := range appMod.Files {
+		if strings.Contains(f.Path, "local-module.cue") {
+			t.Fatalf("overlay leaked into module files: %s", f.Path)
+		}
+	}
+	_ = findModFile(t, appMod.Files, "app.cue")
+	_ = findModFile(t, appMod.Files, "cue.mod/module.cue")
 }
 
 func hasModDep(deps []catalog.ModuleDep, path string) bool {
@@ -227,6 +235,17 @@ func findPkg(t *testing.T, pkgs []catalog.Package, path string) catalog.Package 
 	}
 	t.Fatalf("missing package %s", path)
 	return catalog.Package{}
+}
+
+func findModFile(t *testing.T, files []catalog.ModuleFile, path string) catalog.ModuleFile {
+	t.Helper()
+	for _, f := range files {
+		if f.Path == path {
+			return f
+		}
+	}
+	t.Fatalf("missing module file %s in %#v", path, files)
+	return catalog.ModuleFile{}
 }
 
 func findFile(t *testing.T, files []catalog.File, path string) catalog.File {

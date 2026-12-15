@@ -9,6 +9,11 @@ Audience is end users.
 
 ## [Unreleased]
 
+### Improvements
+
+- Module, package, and file headings can show **Source** (GitHub folder or blob) from host configuration; off-site links open in a new tab with an external-link icon
+- Download is hidden unless the host passes `downloadHref` or `downloadZip` (catalog zip of `cue.mod/module.cue` plus authored `.cue` sources)
+
 ## [0.0.1] - 2026-12-15
 
 First tagged release.

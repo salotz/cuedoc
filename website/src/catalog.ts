@@ -12,6 +12,71 @@ import catalogJson from '../.generated/catalog.json'
 
 export const GITHUB_REPO = 'https://github.com/salotz/cuedoc'
 
+const GITHUB_TREE = `${GITHUB_REPO}/tree/main`
+
+/** Host links for module pages. Omit `download` to hide that control. */
+const MODULE_LINKS: Record<string, { source?: string; download?: string | 'zip' }> = {
+	'salotz.info/cuedoc': {
+		source: `${GITHUB_TREE}/schema`,
+		download: 'zip',
+	},
+	'example.com/isbn': {
+		source: `${GITHUB_TREE}/examples/isbn`,
+		download: 'zip',
+	},
+	'example.com/library': {
+		source: `${GITHUB_TREE}/examples/library`,
+		download: 'zip',
+	},
+}
+
+export function siteModuleSourceHref(modulePath: string): string | undefined {
+	return MODULE_LINKS[modulePath]?.source
+}
+
+export function siteModuleDownloadHref(modulePath: string): string | undefined {
+	const download = MODULE_LINKS[modulePath]?.download
+	if (!download || download === 'zip') {
+		return undefined
+	}
+	return download
+}
+
+export function siteModuleDownloadZip(modulePath: string): boolean {
+	return MODULE_LINKS[modulePath]?.download === 'zip'
+}
+
+function joinHref(base: string, ...parts: (string | undefined)[]): string {
+	let out = base.replace(/\/+$/, '')
+	for (const part of parts) {
+		const rel = (part ?? '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+		if (rel) {
+			out += `/${rel}`
+		}
+	}
+	return out
+}
+
+export function sitePackageSourceHref(pkg: Package): string | undefined {
+	const root = siteModuleSourceHref(pkg.module)
+	if (!root) {
+		return undefined
+	}
+	return joinHref(root, pkg.dir)
+}
+
+export function siteFileSourceHref(pkg: Package, filePath: string): string | undefined {
+	const pkgSrc = sitePackageSourceHref(pkg)
+	if (!pkgSrc) {
+		return undefined
+	}
+	const file = filePath.replace(/\\/g, '/').replace(/^\/+/, '')
+	if (!file) {
+		return undefined
+	}
+	return joinHref(pkgSrc.replace('/tree/', '/blob/'), file)
+}
+
 export function loadSiteCatalog(): Catalog {
 	return parseCatalog(catalogJson)
 }

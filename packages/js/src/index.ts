@@ -12,6 +12,9 @@ export {
 	packageRelPath,
 	packageAnchor,
 	modulePathBare,
+	moduleArchiveStem,
+	moduleArchiveName,
+	moduleArchiveFiles,
 	definitionAnchor,
 	definitionHref,
 	fileAnchor,
@@ -27,11 +30,15 @@ export {
 	splitDocBlocks,
 } from './catalog.ts'
 
+export { zipStore } from './zip.ts'
+
 export { renderDocHtml, renderDocInline, safeDocHref } from './doc.ts'
 
 export type {
 	Catalog,
 	Module,
+	ModuleFile,
+	ModuleArchiveFile,
 	ModuleDep,
 	Package,
 	File,

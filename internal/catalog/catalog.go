@@ -16,11 +16,19 @@ type Catalog struct {
 
 // Module is one CUE module (cue.mod/module.cue).
 type Module struct {
-	Path            string      `json:"path"`
-	Description     string      `json:"description,omitempty"`
-	LanguageVersion string      `json:"languageVersion,omitempty"`
-	SourceKind      string      `json:"sourceKind,omitempty"`
-	Deps            []ModuleDep `json:"deps,omitempty"`
+	Path            string       `json:"path"`
+	Description     string       `json:"description,omitempty"`
+	LanguageVersion string       `json:"languageVersion,omitempty"`
+	SourceKind      string       `json:"sourceKind,omitempty"`
+	Deps            []ModuleDep  `json:"deps,omitempty"`
+	Files           []ModuleFile `json:"files,omitempty"`
+}
+
+// ModuleFile is one path in a downloadable module tree
+// (cue.mod/module.cue plus authored .cue sources).
+type ModuleFile struct {
+	Path   string `json:"path"`
+	Source string `json:"source"`
 }
 
 // ModuleDep is one deps entry from module.cue.

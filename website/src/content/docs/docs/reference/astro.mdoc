@@ -55,6 +55,29 @@ On a package page the **module** label links to the module page.
 Each file has a **View source** listing (Astro `<Code>`, same highlighter
 as other CUE snippets). The file tag on a definition jumps to that line.
 
+Pass **`sourceHref`** from host configuration on module and package
+pages. **Source** is typically the GitHub folder (module/package) or
+blob (file). **Download** is hidden unless you pass `downloadHref` (a
+URL) or `downloadZip` on `ModulePage`. Off-site Source/Download links
+open in a new tab and show an external-link icon.
+
+```astro
+<ModulePage
+	catalog={catalog}
+	mod={mod}
+	sourceHref="https://github.com/org/repo/tree/main/schema"
+	downloadZip
+/>
+<PackagePage
+	catalog={catalog}
+	pkg={pkg}
+	sourceHref="https://github.com/org/repo/tree/main/examples/library/loan"
+	fileSourceHref={(path) =>
+		`https://github.com/org/repo/blob/main/examples/library/loan/${path}`
+	}
+/>
+```
+
 CUE snippets use Astro `<Code lang="cue">`. Definition names become
 links when they resolve in the catalog.
 

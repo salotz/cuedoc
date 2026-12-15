@@ -10,7 +10,8 @@ See [install](../../website/src/content/docs/docs/getting-started/install.mdoc),
 [host an Astro site](../../website/src/content/docs/docs/guides/host-an-astro-site.mdoc).
 
 A host site supplies routes and catalog JSON. Restyle by overriding
-`--cuedoc-*` tokens. `ModulePage` is the module overview;
+`--cuedoc-*` tokens. `ModulePage` is the module overview (`sourceHref` /
+`downloadHref` / `downloadZip` are optional host links);
 `PackagePage` links the module name back to it.
 
 CUE snippets use Astro’s `<Code />` (Shiki). Definition names in the

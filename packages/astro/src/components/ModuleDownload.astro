@@ -1,0 +1,89 @@
+---
+import {
+	moduleArchiveFiles,
+	moduleArchiveName,
+	type Module as CatalogModule,
+} from 'cuedoc'
+import OffsiteLink from './OffsiteLink.astro'
+
+interface Props {
+	mod: CatalogModule
+	/** External or site download URL. Shown instead of the catalog zip. */
+	href?: string
+	/** Build a zip from `modules[].files` in the browser. */
+	zip?: boolean
+}
+
+const { mod, href, zip = false } = Astro.props
+const files = zip && !href ? moduleArchiveFiles(mod) : []
+const filename = moduleArchiveName(mod.path)
+const filesId = `cuedoc-module-files-${filename.replace(/[^A-Za-z0-9]+/g, '-')}`
+const payload = JSON.stringify(files).replaceAll('<', '\\u003c')
+const showZip = files.length > 0
+---
+
+{
+	href &&
+		(/^https?:\/\//i.test(href) ? (
+			<OffsiteLink class="module-link" href={href}>
+				Download
+			</OffsiteLink>
+		) : (
+			<a class="module-link" href={href}>
+				Download
+			</a>
+		))
+}
+{
+	showZip && (
+		<>
+			<button
+				type="button"
+				class="module-link module-download"
+				data-files-id={filesId}
+				data-filename={filename}
+				aria-label={`Download ${mod.path} as a zip of CUE sources`}
+			>
+				Download
+			</button>
+			<script type="application/json" id={filesId} set:html={payload} />
+		</>
+	)
+}
+
+{
+	showZip && (
+		<script>
+			import { zipStore } from 'cuedoc'
+
+			function downloadCuedocModule(btn: HTMLButtonElement) {
+				const id = btn.getAttribute('data-files-id')
+				const filename = btn.getAttribute('data-filename')
+				if (!id || !filename) {
+					return
+				}
+				const el = document.getElementById(id)
+				if (!el?.textContent) {
+					return
+				}
+				const files = JSON.parse(el.textContent) as { path: string; source: string }[]
+				const zip = zipStore(files.map((file) => ({ path: file.path, data: file.source })))
+				const blob = new Blob([zip], { type: 'application/zip' })
+				const url = URL.createObjectURL(blob)
+				const a = document.createElement('a')
+				a.href = url
+				a.download = filename
+				a.click()
+				URL.revokeObjectURL(url)
+			}
+
+			document.querySelectorAll<HTMLButtonElement>('button.module-download').forEach((btn) => {
+				if (btn.dataset.cuedocBound === '1') {
+					return
+				}
+				btn.dataset.cuedocBound = '1'
+				btn.addEventListener('click', () => downloadCuedocModule(btn))
+			})
+		</script>
+	)
+}

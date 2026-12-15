@@ -15,12 +15,17 @@ import DocText from '../components/DocText.astro'
 import ExampleBlock from '../components/ExampleBlock.astro'
 import FileSource from '../components/FileSource.astro'
 import ImportList from '../components/ImportList.astro'
+import OffsiteLink from '../components/OffsiteLink.astro'
 
 interface Props {
 	catalog: Catalog
 	pkg: CatalogPackage
 	hrefFor?: HrefFor
 	moduleHrefFor?: ModuleHrefFor
+	/** GitHub (or other) folder for this package. Hidden when omitted. */
+	sourceHref?: string
+	/** Per-file GitHub (or other) blob URL. Hidden when it returns nothing. */
+	fileSourceHref?: (filePath: string) => string | undefined
 }
 
 const {
@@ -28,6 +33,8 @@ const {
 	pkg,
 	hrefFor = defaultHref,
 	moduleHrefFor = defaultModuleHref,
+	sourceHref,
+	fileSourceHref,
 } = Astro.props
 const modulePageHref = moduleHrefFor(pkg.module)
 const imports = pkg.imports ?? []
@@ -38,7 +45,7 @@ const attached = new Set(
 const packageOrphans = (pkg.examples ?? []).filter((example) => !attached.has(example.name))
 ---
 
-<p class="pkg-meta">
+<div class="pkg-meta">
 	<a class="pkg-meta-link" href={modulePageHref}>
 		<span class="pkg-meta-label">module</span>
 		<code>{pkg.module}</code>
@@ -47,7 +54,16 @@ const packageOrphans = (pkg.examples ?? []).filter((example) => !attached.has(ex
 		<span class="pkg-meta-label">package</span>
 		<code>{pkg.name}</code>
 	</span>
-</p>
+	{
+		sourceHref && (
+			<span class="module-links">
+				<OffsiteLink class="module-link" href={sourceHref}>
+					Source
+				</OffsiteLink>
+			</span>
+		)
+	}
+</div>
 <h1><code>{pkg.importPath}</code></h1>
 {pkg.doc && <DocText text={pkg.doc} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />}
 <ImportList imports={imports} catalog={catalog} hrefFor={hrefFor} />
@@ -81,10 +97,17 @@ const packageOrphans = (pkg.examples ?? []).filter((example) => !attached.has(ex
 {
 	sections.map((section) => {
 		const fileOrphans = (section.examples ?? []).filter((example) => !attached.has(example.name))
+		const fileHref =
+			section.path && fileSourceHref ? fileSourceHref(section.path) : undefined
 		return (
 			<section class="file-section" id={fileAnchor(section.path)}>
 				<h2>
 					<code>{section.path || pkg.name}</code>
+					{fileHref && (
+						<OffsiteLink class="module-link" href={fileHref}>
+							Source
+						</OffsiteLink>
+					)}
 				</h2>
 				{section.doc && (
 					<DocText text={section.doc} catalog={catalog} pkg={pkg} hrefFor={hrefFor} />

@@ -14,6 +14,12 @@ export type Module = {
 	languageVersion?: string
 	sourceKind?: string
 	deps?: ModuleDep[]
+	files?: ModuleFile[]
+}
+
+export type ModuleFile = {
+	path: string
+	source: string
 }
 
 export type ModuleDep = {
@@ -185,6 +191,35 @@ export function modulePathBare(path: string): string {
 		return path
 	}
 	return path.slice(0, at)
+}
+
+/** Last path segment of a module, used as the zip root folder. */
+export function moduleArchiveStem(path: string): string {
+	const parts = modulePathBare(path).split('/').filter(Boolean)
+	return parts[parts.length - 1] || 'module'
+}
+
+export function moduleArchiveName(path: string): string {
+	return `${moduleArchiveStem(path)}.zip`
+}
+
+export type ModuleArchiveFile = {
+	path: string
+	source: string
+}
+
+/** Zip members for a module download (`<stem>/cue.mod/module.cue`, …). */
+export function moduleArchiveFiles(mod: Module): ModuleArchiveFile[] {
+	const stem = moduleArchiveStem(mod.path)
+	const out: ModuleArchiveFile[] = []
+	for (const file of mod.files ?? []) {
+		const rel = file.path.replace(/\\/g, '/').replace(/^\/+/, '')
+		if (!rel) {
+			continue
+		}
+		out.push({ path: `${stem}/${rel}`, source: file.source ?? '' })
+	}
+	return out
 }
 
 export function definitionAnchor(name: string): string {

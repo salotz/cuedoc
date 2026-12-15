@@ -68,7 +68,13 @@ func Modules(roots []string) (*catalog.Catalog, error) {
 		for _, pkg := range pkgs {
 			byImport[pkg.ImportPath] = pkg
 		}
-		mods = append(mods, catalogModule(ctx, files[abs], modBytes[abs]))
+		mod := catalogModule(ctx, files[abs], modBytes[abs])
+		modFiles, err := collectModuleFiles(abs, modBytes[abs])
+		if err != nil {
+			return nil, fmt.Errorf("%s: module files: %w", abs, err)
+		}
+		mod.Files = modFiles
+		mods = append(mods, mod)
 	}
 
 	out := &catalog.Catalog{
@@ -85,6 +91,52 @@ func Modules(roots []string) (*catalog.Catalog, error) {
 	})
 	sort.Slice(out.Packages, func(i, j int) bool {
 		return out.Packages[i].ImportPath < out.Packages[j].ImportPath
+	})
+	return out, nil
+}
+
+func collectModuleFiles(root string, moduleCue []byte) ([]catalog.ModuleFile, error) {
+	out := []catalog.ModuleFile{{
+		Path:   "cue.mod/module.cue",
+		Source: string(moduleCue),
+	}}
+	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		relSlash := filepath.ToSlash(rel)
+		name := d.Name()
+		if d.IsDir() {
+			if relSlash == "." {
+				return nil
+			}
+			if name == "cue.mod" || name == ".git" || name == ".local" || name == "node_modules" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(strings.ToLower(name), ".cue") {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		out = append(out, catalog.ModuleFile{
+			Path:   relSlash,
+			Source: string(data),
+		})
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].Path < out[j].Path
 	})
 	return out, nil
 }

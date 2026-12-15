@@ -44,10 +44,19 @@ const mod = moduleByPath(catalog, 'example.com/library')
 ```
 
 A **module** is `cue.mod/module.cue` (`path`, `description`,
-`languageVersion`, `deps`). A **package** is still the import unit.
-Each `files[]` entry may include `source` (the file text). Each
+`languageVersion`, `deps`). `modules[].files` is the downloadable
+tree: `cue.mod/module.cue` plus authored `.cue` sources (including
+`cuedoc.cue`). It does not include `cue.mod` caches or the in-memory
+`local-module.cue` overlay. A **package** is still the import unit.
+Each package `files[]` entry may include `source` (the file text). Each
 definition may include `line` (1-based) so a host can jump from a
 card into that listing.
+
+Module zip helpers (`moduleArchiveStem`, `moduleArchiveName`,
+`moduleArchiveFiles`, `zipStore`) turn that tree into a `.zip` when a
+host opts in (`downloadZip` on `ModulePage`, or a static file you
+emit yourself). Source and download URLs are host configuration, not
+catalog fields.
 
 ## URLs
 

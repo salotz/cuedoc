@@ -16,6 +16,9 @@ import {
 	findDefinitionRefs,
 	linkifyCueParts,
 	moduleHref,
+	moduleArchiveFiles,
+	moduleArchiveName,
+	moduleArchiveStem,
 	modulePathBare,
 	packageAnchor,
 	packageRelPath,
@@ -69,6 +72,22 @@ test('catalogModules uses listed modules or derives from packages', () => {
 	assert.equal(packagesInModule(catalog, 'example.com/library').length, 1)
 	assert.equal(moduleHref('example.com/library'), '/modules/example.com/library/')
 	assert.equal(modulePathBare('salotz.info/cuedoc@v0'), 'salotz.info/cuedoc')
+	assert.equal(moduleArchiveStem('example.com/isbn'), 'isbn')
+	assert.equal(moduleArchiveStem('salotz.info/cuedoc@v0'), 'cuedoc')
+	assert.equal(moduleArchiveName('example.com/isbn'), 'isbn.zip')
+	assert.deepEqual(
+		moduleArchiveFiles({
+			path: 'example.com/isbn',
+			files: [
+				{ path: 'cue.mod/module.cue', source: 'module: "example.com/isbn"\n' },
+				{ path: 'isbn.cue', source: 'package isbn\n' },
+			],
+		}),
+		[
+			{ path: 'isbn/cue.mod/module.cue', source: 'module: "example.com/isbn"\n' },
+			{ path: 'isbn/isbn.cue', source: 'package isbn\n' },
+		],
+	)
 	assert.equal(packageAnchor('example.com/library/loan'), 'pkg-example-com-library-loan')
 	assert.equal(
 		packageRelPath({
